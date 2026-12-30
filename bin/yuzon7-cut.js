@@ -56,6 +56,7 @@ Usage:
   npx yuzon7-cut <command> [args...]
 
 Commands:
+  up                            Check latest version on npm, refresh cached CLI & update installed skills
   bootstrap [--source <dir>]    Init workspace, install skills, check MCP & Resolve status, optional Phase 0 scan
   doctor [args...]              Check Python, FFmpeg/FFprobe, encoders, Resolve API & MCP status
   scan [args...]                Read-only media scan (color profile, rotation, VFR)
@@ -162,7 +163,35 @@ function handleBootstrap(args) {
   process.exit(doctorExit);
 }
 
+async function handleUpdate() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8"));
+  const current = pkg.version;
+  let latest = current;
+  try {
+    const res = await fetch("https://registry.npmjs.org/yuzon7-cut/latest");
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.version) latest = data.version;
+    }
+  } catch (_) {}
+
+  console.log(`Current version: v${current} | Latest on npm: v${latest}`);
+  if (latest !== current) {
+    console.log(`Updating to yuzon7-cut@${latest} and refreshing AI skills...`);
+    const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
+    const res = spawnSync(npxCmd, ["--yes", "yuzon7-cut@latest", "install-skill", "all"], { stdio: "inherit" });
+    process.exit(res.status ?? 0);
+  }
+  console.log("Already on the latest version. Refreshing installed AI skills...");
+  handleInstallSkill("all");
+}
+
 const [, , cmd, ...rest] = process.argv;
+
+if (cmd === "up" || cmd === "update") {
+  await handleUpdate();
+  process.exit(0);
+}
 
 if (!cmd || cmd === "bootstrap" || cmd === "--source") {
   const allArgs = cmd ? [cmd, ...rest] : [];
