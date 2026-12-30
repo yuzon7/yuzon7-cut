@@ -269,7 +269,6 @@
         <a href="#terminal-demo" data-i18n="nav_output" class="hover:text-amber-400 transition-colors">live_output</a>
         <a href="#commands" data-i18n="nav_commands" class="hover:text-amber-400 transition-colors">commands</a>
         <a href="#assistants" data-i18n="nav_assistants" class="hover:text-amber-400 transition-colors">assistants</a>
-        <a href="#compatibility" data-i18n="nav_matrix" class="hover:text-amber-400 transition-colors">matrix</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -299,7 +298,6 @@
       <a href="#terminal-demo" data-i18n="nav_output" class="block py-1.5 hover:text-amber-400">live_output</a>
       <a href="#commands" data-i18n="nav_commands" class="block py-1.5 hover:text-amber-400">commands</a>
       <a href="#assistants" data-i18n="nav_assistants" class="block py-1.5 hover:text-amber-400">assistants</a>
-      <a href="#compatibility" data-i18n="nav_matrix" class="block py-1.5 hover:text-amber-400">matrix</a>
       <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="block py-1.5 text-amber-400">GitHub Repo</a>
     </div>
   </header>
@@ -377,12 +375,51 @@
           <div class="flex items-start gap-3">
             <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase tracking-wider" style="background: rgba(245, 158, 11, 0.2); color: var(--accent); border: 1px solid var(--border-accent);">STUDIO REQUIRED</span>
             <div>
-              <div id="studioBannerTitle" class="text-sm font-bold text-stone-100 mb-1">Requires DaVinci Resolve Studio (Paid Version)</div>
+              <div id="studioBannerTitle" class="text-sm font-bold text-stone-100 mb-1">DaVinci Resolve Studio (Paid) Required for MCP</div>
               <p id="studioBannerDesc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
                 Full automation—including DaVinci Resolve MCP, external Python Scripting API, 10-bit 4:2:2 H.264/HEVC GPU decoding, and native GPU Temporal/Spatial Noise Reduction—requires <strong class="text-amber-300">DaVinci Resolve Studio (paid license)</strong>. The free edition blocks external scripting in modern builds and lacks 10-bit hardware decode.
               </p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Powered by DaVinci Resolve Studio -->
+    <section id="davinci-resolve" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[00] STUDIO & MCP REQUIREMENT</div>
+          <h2 id="resolveSecTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Powered by DaVinci Resolve Studio (Paid Edition)</h2>
+          <p id="resolveSecSub" class="text-sm sm:text-base max-w-3xl" style="color: var(--text-secondary);">
+            yuzon7-cut is designed specifically around DaVinci Resolve Studio's professional color engine and automation APIs—handling timeline assembly, node-based Log restoration, and Quick Export while FFmpeg handles fast batch scanning, stabilization, and QA.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="surface-card rounded-xl p-5">
+            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--accent);">SCRIPTING &amp; MCP</div>
+            <h3 id="resCard1Title" class="text-base font-bold mb-2">External API Access</h3>
+            <p id="resCard1Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Only DaVinci Resolve Studio (paid license) unlocks the external Python/Lua Scripting API required to add and connect DaVinci Resolve MCP—enabling AI assistants to create timelines, trim clips, frame shots, and trigger renders.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5">
+            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--cyan);">COLOR ENGINE</div>
+            <h3 id="resCard2Title" class="text-base font-bold mb-2">CST &amp; Two-Node Grading</h3>
+            <p id="resCard2Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Pairs Node 1 (exposure &amp; white-balance CDL) with Node 2 (Color Space Transform or official camera Log-to-Rec.709 LUT) for consistent, natural skin tones across mixed cameras.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5">
+            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--emerald);">10-BIT GPU DECODE</div>
+            <h3 id="resCard3Title" class="text-base font-bold mb-2">Native 4:2:2 Playback</h3>
+            <p id="resCard3Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Directly decodes 10-bit 4:2:2 Canon Log 3, Sony S-Log3, and HLG footage on supported GPUs without losing highlight headroom or introducing 8-bit banding.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5">
+            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--accent);">STUDIO FX</div>
+            <h3 id="resCard4Title" class="text-base font-bold mb-2">GPU Noise Reduction</h3>
+            <p id="resCard4Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Studio includes DaVinci Neural Engine and GPU Temporal/Spatial NR for low-light stage footage, complementing FFmpeg's gentle master encoding pass.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -541,70 +578,6 @@
       </div>
     </section>
 
-    <!-- Powered by DaVinci Resolve Studio -->
-    <section id="davinci-resolve" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="mb-8">
-          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[06] DAVINCI RESOLVE STUDIO</div>
-          <h2 id="resolveSecTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Powered by DaVinci Resolve Studio (Paid Edition)</h2>
-          <p id="resolveSecSub" class="text-sm sm:text-base max-w-3xl" style="color: var(--text-secondary);">
-            yuzon7-cut is designed specifically around DaVinci Resolve Studio's professional color engine and automation APIs—handling timeline assembly, node-based Log restoration, and Quick Export while FFmpeg handles fast batch scanning, stabilization, and QA.
-          </p>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <article class="surface-card rounded-xl p-5">
-            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--accent);">SCRIPTING &amp; MCP</div>
-            <h3 id="resCard1Title" class="text-base font-bold mb-2">External API Access</h3>
-            <p id="resCard1Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">DaVinci Resolve Studio unlocks external Python/Lua scripting and MCP server control so AI assistants can create timelines, trim clips, frame shots, and trigger renders automatically.</p>
-          </article>
-
-          <article class="surface-card rounded-xl p-5">
-            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--cyan);">COLOR ENGINE</div>
-            <h3 id="resCard2Title" class="text-base font-bold mb-2">CST &amp; Two-Node Grading</h3>
-            <p id="resCard2Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Pairs Node 1 (exposure &amp; white-balance CDL) with Node 2 (Color Space Transform or official camera Log-to-Rec.709 LUT) for consistent, natural skin tones across mixed cameras.</p>
-          </article>
-
-          <article class="surface-card rounded-xl p-5">
-            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--emerald);">10-BIT GPU DECODE</div>
-            <h3 id="resCard3Title" class="text-base font-bold mb-2">Native 4:2:2 Playback</h3>
-            <p id="resCard3Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Directly decodes 10-bit 4:2:2 Canon Log 3, Sony S-Log3, and HLG footage on supported GPUs without losing highlight headroom or introducing 8-bit banding.</p>
-          </article>
-
-          <article class="surface-card rounded-xl p-5">
-            <div class="font-mono-code text-[11px] font-semibold mb-2" style="color: var(--accent);">STUDIO FX</div>
-            <h3 id="resCard4Title" class="text-base font-bold mb-2">GPU Noise Reduction</h3>
-            <p id="resCard4Desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Studio includes DaVinci Neural Engine and GPU Temporal/Spatial NR for low-light stage footage, complementing FFmpeg's gentle master encoding pass.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- DaVinci Resolve Compatibility Matrix -->
-    <section id="compatibility" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="mb-8">
-          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[07] COMPATIBILITY</div>
-          <h2 data-i18n="sec6_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">DaVinci Resolve Free vs. Studio</h2>
-          <p data-i18n="sec6_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">Clear breakdown of what runs on Resolve Free and where Studio unlocks hardware decoding and GPU noise reduction.</p>
-        </div>
-
-        <div class="surface-card rounded-xl overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="border-b font-mono-code text-xs uppercase" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);">
-                  <th data-i18n="tbl_cap" class="py-3.5 px-5 font-semibold">Capability</th>
-                  <th data-i18n="tbl_free" class="py-3.5 px-5 font-semibold">Resolve Free</th>
-                  <th data-i18n="tbl_studio" class="py-3.5 px-5 font-semibold" style="color: var(--accent);">Resolve Studio</th>
-                </tr>
-              </thead>
-              <tbody id="matrixBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- Footer -->
@@ -1475,6 +1448,7 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
     }
 
     function renderMatrix() {
+      if (!document.getElementById("matrixBody")) return;
       const rows = (I18N[currentLang] && I18N[currentLang].matrix) || I18N.en.matrix;
       document.getElementById("matrixBody").innerHTML = rows.map(r => `
         <tr>
@@ -1500,31 +1474,31 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
 
       const RESOLVE_COPY = {
         "zh-TW": {
-          bannerTitle: "需使用 DaVinci Resolve Studio（付費版）",
+          bannerTitle: "必須使用 DaVinci Resolve Studio（付費版）才能加入 MCP",
           bannerDesc: "完整自動化功能——包含 DaVinci Resolve MCP 連線、外部 Python Scripting API、10-bit 4:2:2 H.264/HEVC 硬體解碼與原生 GPU 時域／空域降噪——皆必須使用 <strong class='text-amber-300'>DaVinci Resolve Studio 付費版</strong>（免費版限制外部腳本自動化，且不支援 10-bit 硬體解碼）。",
           secTitle: "專為 DaVinci Resolve Studio（付費版）打造的專業核心",
           secSub: "yuzon7-cut 深度整合 DaVinci Resolve Studio 的色彩科學與自動化介面：由 Resolve 負責時間軸組裝、節點調色與 Quick Export，再交給 FFmpeg 完成批次掃描、防抖、母帶編碼與 QA 驗收。",
-          c1t: "外部 Scripting 與 MCP", c1d: "DaVinci Resolve Studio 解鎖外部 Python／Lua API 與 MCP 控制能力，讓 AI 助理能自動建時間軸、剪輯、縮放構圖與觸發匯出。",
+          c1t: "外部 Scripting 與 MCP", c1d: "只有 DaVinci Resolve Studio（付費版）開放外部 Python／Lua Scripting API，才能加入並連線 DaVinci Resolve MCP，讓 AI 助理自動建時間軸、剪輯、縮放構圖與匯出。",
           c2t: "CST 與兩節點調色", c2d: "採 Node 1（曝光／白平衡 CDL）＋ Node 2（Color Space Transform 或原廠 Log 轉 Rec.709 LUT），讓混合機位膚色自然一致。",
           c3t: "10-bit 4:2:2 硬體解碼", c3d: "原生支援 Canon Log 3、Sony S-Log3、HLG 等 10-bit 4:2:2 素材 GPU 解碼，保留高光寬容度與平順階調、避免色帶。",
           c4t: "Studio 原生 GPU 降噪", c4d: "付費版內建 DaVinci Neural Engine 與 GPU 時域／空域降噪，特別適合低光源夜場畫面，並可搭配 FFmpeg 溫和母帶濾鏡使用。"
         },
         "zh-CN": {
-          bannerTitle: "需使用 DaVinci Resolve Studio（付费版）",
+          bannerTitle: "必须使用 DaVinci Resolve Studio（付费版）才能接入 MCP",
           bannerDesc: "完整自动化功能——包括 DaVinci Resolve MCP 连接、外部 Python Scripting API、10-bit 4:2:2 H.264/HEVC 硬件解码与原生 GPU 时域/空域降噪——均需使用 <strong class='text-amber-300'>DaVinci Resolve Studio 付费版</strong>。",
           secTitle: "专为 DaVinci Resolve Studio（付费版）打造的专业核心",
           secSub: "yuzon7-cut 深度整合 DaVinci Resolve Studio 的色彩引擎与自动化接口：由 Resolve 负责时间线组装、节点调色与 Quick Export，再交由 FFmpeg 完成扫描、防抖、母带编码与 QA 验收。",
-          c1t: "外部 Scripting 与 MCP", c1d: "DaVinci Resolve Studio 解锁外部 Python/Lua API 与 MCP 控制，让 AI 助手自动建时间线、剪辑、构图与导出。",
+          c1t: "外部 Scripting 与 MCP", c1d: "只有 DaVinci Resolve Studio（付费版）开放外部 Python/Lua Scripting API，才能添加并连接 DaVinci Resolve MCP，让 AI 助手自动建时间线、剪辑、构图与导出。",
           c2t: "CST 与两节点调色", c2d: "采用 Node 1（曝光/白平衡 CDL）+ Node 2（CST 或官方 Log 转 Rec.709 LUT），确保多机位肤色自然一致。",
           c3t: "10-bit 4:2:2 硬件解码", c3d: "原生支持 10-bit 4:2:2 Canon Log 3、Sony S-Log3 与 HLG GPU 解码，保留高光细节避免色带。",
           c4t: "Studio 原生 GPU 降噪", c4d: "付费版内置 DaVinci Neural Engine 与 GPU 时域/空域降噪，适合低照度舞台画面。"
         },
         "en": {
-          bannerTitle: "Requires DaVinci Resolve Studio (Paid Version)",
+          bannerTitle: "DaVinci Resolve Studio (Paid) Required for MCP",
           bannerDesc: "Full automation—including DaVinci Resolve MCP, external Python Scripting API, 10-bit 4:2:2 H.264/HEVC GPU decoding, and native GPU Temporal/Spatial Noise Reduction—requires <strong class='text-amber-300'>DaVinci Resolve Studio (paid license)</strong>. The free edition blocks external scripting in modern builds and lacks 10-bit hardware decode.",
           secTitle: "Powered by DaVinci Resolve Studio (Paid Edition)",
           secSub: "yuzon7-cut is designed specifically around DaVinci Resolve Studio's professional color engine and automation APIs—handling timeline assembly, node-based Log restoration, and Quick Export while FFmpeg handles fast batch scanning, stabilization, and QA.",
-          c1t: "External API Access", c1d: "DaVinci Resolve Studio unlocks external Python/Lua scripting and MCP server control so AI assistants can create timelines, trim clips, frame shots, and trigger renders automatically.",
+          c1t: "External API Access", c1d: "Only DaVinci Resolve Studio (paid license) unlocks the external Python/Lua Scripting API required to add and connect DaVinci Resolve MCP—enabling AI assistants to create timelines, trim clips, frame shots, and trigger renders.",
           c2t: "CST & Two-Node Grading", c2d: "Pairs Node 1 (exposure & white-balance CDL) with Node 2 (Color Space Transform or official camera Log-to-Rec.709 LUT) for consistent, natural skin tones across mixed cameras.",
           c3t: "Native 4:2:2 Playback", c3d: "Directly decodes 10-bit 4:2:2 Canon Log 3, Sony S-Log3, and HLG footage on supported GPUs without losing highlight headroom or introducing 8-bit banding.",
           c4t: "GPU Noise Reduction", c4d: "Studio includes DaVinci Neural Engine and GPU Temporal/Spatial NR for low-light stage footage, complementing FFmpeg's gentle master encoding pass."
