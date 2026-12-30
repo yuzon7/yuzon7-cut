@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from encoder import detect_available_encoders, select_encoder
+from encoder import detect_available_encoders, detect_compiled_encoders, select_encoder
 from resolve_env import connect_resolve, get_resolve_paths, load_config, resolve_binary
 
 
@@ -77,9 +77,12 @@ def main() -> None:
     print(f"FFprobe     : {ffprobe or 'NOT FOUND'}")
 
     if ffmpeg:
-        avail = detect_available_encoders(ffmpeg)
-        best = select_encoder(ffmpeg, (cfg.get("encoding") or {}).get("preferred_encoder", "auto"))
-        print(f"Encoders    : {', '.join(avail) if avail else 'NONE'} (selected: {best})")
+        compiled = detect_compiled_encoders(ffmpeg)
+        verified = detect_available_encoders(ffmpeg, probe=True)
+        pref = (cfg.get("encoding") or {}).get("preferred_encoder", "auto")
+        best = pref if (pref and pref != "auto" and pref in verified) else (verified[0] if verified else "libx264")
+        print(f"Encoders    : compiled=[{', '.join(compiled) if compiled else 'NONE'}]")
+        print(f"  Verified  : [{', '.join(verified) if verified else 'NONE'}] (selected: {best})")
     else:
         print("Encoders    : skipped (ffmpeg not found)")
 

@@ -1,6 +1,6 @@
 {
   "name": "yuzon7-cut",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cross-platform, AI-assistant-agnostic DaVinci Resolve + FFmpeg Draft-First video editing workflow CLI & skill pack.",
   "license": "MIT",
   "type": "module",

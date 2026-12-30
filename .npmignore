@@ -1,0 +1,28 @@
+# Local config & secrets
+config.json
+members.json
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Hosting & repo metadata
+.firebase/
+.firebaserc
+firebase.json
+site/
+
+# Media, outputs & temp files
+*.mp4
+*.mov
+*.mxf
+*.mkv
+*.avi
+*.wav
+*.tmp.*
+*.enh_tmp.*
+*.trim_tmp.*
+*_scan.json
+*_verify.md
+Exports/
+Processed_*/

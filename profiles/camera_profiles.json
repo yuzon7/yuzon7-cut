@@ -19,10 +19,22 @@
       "match": {
         "codecs": ["h264", "hevc"],
         "min_bit_depth": 10,
-        "color_transfer_any": ["unknown", "arib-std-b67", "slog3"]
+        "color_transfer_any": ["unknown", "slog3"]
       },
       "recommended_intermediate": "DNxHR HQX / ProRes 422 HQ",
       "restore_pipeline": "Node 1: Exposure & WB CDL -> Node 2: CST (S-Gamut3.Cine / S-Log3 -> Rec.709)"
+    },
+    {
+      "id": "hlg",
+      "label": "Hybrid Log-Gamma (HLG)",
+      "is_log": true,
+      "match": {
+        "codecs": ["h264", "hevc", "prores"],
+        "min_bit_depth": 10,
+        "color_transfer_any": ["arib-std-b67"]
+      },
+      "recommended_intermediate": "DNxHR HQX / ProRes 422 HQ",
+      "restore_pipeline": "Node 1: Exposure & WB CDL -> Node 2: CST (Rec.2100 HLG / Rec.2020 -> Rec.709)"
     },
     {
       "id": "apple_log",

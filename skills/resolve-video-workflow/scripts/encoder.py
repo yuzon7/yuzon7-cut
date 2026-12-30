@@ -1,5 +1,5 @@
 """
-Cross-platform hardware video encoder auto-detector and FFmpeg argument builder.
+Cross-platform hardware video encoder detector (with 1-frame live probe) and FFmpeg arg builder.
 Priority order: h264_nvenc -> h264_videotoolbox -> h264_amf -> h264_qsv -> libx264.
 """
 
@@ -8,8 +8,6 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-from pathlib import Path
-from typing import Any
 
 from resolve_env import load_config, resolve_binary
 
@@ -22,7 +20,8 @@ ENCODER_PRIORITY = [
 ]
 
 
-def detect_available_encoders(ffmpeg_path: str) -> list[str]:
+def detect_compiled_encoders(ffmpeg_path: str) -> list[str]:
+    """Lists H.264 encoders compiled into this FFmpeg binary."""
     if not ffmpeg_path:
         return []
     res = subprocess.run(
@@ -33,15 +32,58 @@ def detect_available_encoders(ffmpeg_path: str) -> list[str]:
         errors="replace",
     )
     text = res.stdout + "\n" + res.stderr
-    available: list[str] = []
-    for enc in ENCODER_PRIORITY:
-        if f" {enc} " in text or f" {enc}\n" in text:
-            available.append(enc)
-    return available
+    return [enc for enc in ENCODER_PRIORITY if f" {enc} " in text or f" {enc}\n" in text]
 
 
-def select_encoder(ffmpeg_path: str, preferred: str = "auto") -> str:
-    avail = detect_available_encoders(ffmpeg_path)
+def probe_encoder(ffmpeg_path: str, encoder: str, timeout: int = 8) -> bool:
+    """Runs a tiny 1-frame synthetic encode to verify driver/hardware actually works."""
+    if not ffmpeg_path:
+        return False
+    cmd = [
+        ffmpeg_path,
+        "-hide_banner",
+        "-v", "error",
+        "-f", "lavfi",
+        "-i", "color=c=black:s=256x256:d=0.1",
+        "-frames:v", "1",
+        "-c:v", encoder,
+        "-pix_fmt", "yuv420p",
+        "-f", "null",
+        "-",
+    ]
+    try:
+        res = subprocess.run(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=timeout,
+        )
+        return res.returncode == 0
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
+
+def detect_available_encoders(ffmpeg_path: str, probe: bool = True, timeout: int = 8) -> list[str]:
+    """
+    Returns encoders confirmed usable on this machine.
+    When probe=True, runs a 1-frame live encode test to avoid picking broken GPU drivers.
+    """
+    compiled = detect_compiled_encoders(ffmpeg_path)
+    if not probe or not compiled:
+        return compiled
+    verified: list[str] = []
+    for enc in compiled:
+        if enc == "libx264":
+            verified.append(enc)
+        elif probe_encoder(ffmpeg_path, enc, timeout=timeout):
+            verified.append(enc)
+    if not verified:
+        verified.append("libx264")
+    return verified
+
+
+def select_encoder(ffmpeg_path: str, preferred: str = "auto", probe: bool = True) -> str:
+    avail = detect_available_encoders(ffmpeg_path, probe=probe)
     if preferred and preferred != "auto":
         if preferred in avail:
             return preferred
@@ -118,7 +160,6 @@ def build_video_encode_args(
             "-g", str(gop),
         ] + common_color
 
-    # CPU fallback: libx264
     return [
         "-c:v", "libx264",
         "-preset", "slow",
@@ -131,23 +172,25 @@ def build_video_encode_args(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Detect available hardware H.264 encoders")
+    p = argparse.ArgumentParser(description="Detect compiled & live-verified hardware H.264 encoders")
     p.add_argument("--ffmpeg", default="", help="Optional ffmpeg binary path")
     p.add_argument("--preferred", default="auto", help="Preferred encoder or 'auto'")
+    p.add_argument("--no-probe", action="store_true", help="Skip 1-frame live GPU encode probe")
     p.add_argument("--dry-run", action="store_true", help="Print selected encoder and sample args")
     p.add_argument("--skip-existing", action="store_true", help="No-op flag for CLI consistency")
     args = p.parse_args()
 
     cfg = load_config()
     ffmpeg = resolve_binary("ffmpeg", args.ffmpeg, cfg)
-    avail = detect_available_encoders(ffmpeg) if ffmpeg else []
-    selected = select_encoder(ffmpeg, args.preferred) if ffmpeg else "libx264"
-    sample_args = build_video_encode_args(selected)
+    compiled = detect_compiled_encoders(ffmpeg) if ffmpeg else []
+    verified = detect_available_encoders(ffmpeg, probe=not args.no_probe) if ffmpeg else []
+    selected = select_encoder(ffmpeg, args.preferred, probe=not args.no_probe) if ffmpeg else "libx264"
     print(json.dumps({
         "ffmpeg": ffmpeg or "NOT_FOUND",
-        "available_encoders": avail,
+        "compiled_encoders": compiled,
+        "verified_encoders": verified,
         "selected": selected,
-        "sample_args": sample_args,
+        "sample_args": build_video_encode_args(selected),
     }, indent=2))
 
 

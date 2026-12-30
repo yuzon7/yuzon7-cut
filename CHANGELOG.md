@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
+
+## [1.0.1] — 2026-12-30
+
+### Fixed & Improved
+- **`encoder.py` / `doctor.py` — Live 1-frame hardware encoder probe**: Added a fast synthetic 1-frame encode probe with timeout so systems lacking GPU drivers do not falsely select `h264_nvenc` / `h264_qsv` / `h264_amf`, gracefully falling back to `libx264`. Output now distinguishes **compiled** vs **verified** encoders.
+- **`eis_stabilize.py` — Container & A/V sync hardening**: Changed trimmed intermediate container from `.mp4` to `.mov` to safely stream-copy ProRes / DNxHR / PCM tracks, preserved audio inside the same trimmed `.mov` during Pass 2 to eliminate keyframe-seek A/V drift, and relaxed `is_valid_output()` size threshold to `> 0` bytes paired with `ffprobe` duration check (`> 0.1s`).
+- **`master_encode.py` — `config.json` integration**: Wired `encoding` defaults (`preferred_encoder`, `cq`, `maxrate`, `bufsize`, `gop`, `bframes`, `color_range`) with precedence `CLI flags > config.json > built-in defaults`, and relaxed `is_valid_video()` size check for short clips.
+- **`profiles/camera_profiles.json` — HLG separation**: Removed `arib-std-b67` from `sony_slog3` to prevent misclassifying 10-bit HLG footage, and added a dedicated `hlg` profile.
+- **`verify_outputs.py` — `color_range` validation**: Added `color_range` probing and flags non-`tv` outputs as `COLOR_RANGE(...)`.
+- **Repository hygiene**: Added `.npmignore`, ignored `.firebase/` cache in `.gitignore`, and untracked `.firebase/`.
+
+## [1.0.0] — 2026-12-30
+
+### Added
+- Cross-platform, Draft-First DaVinci Resolve + FFmpeg AI workflow (`AGENTS.md`, `SKILL.md`, `profiles/`, `examples/`).
+- Zero-dependency `npx yuzon7-cut` CLI with zero-arg bootstrap wizard and DaVinci Resolve MCP auto-detection.
+- Python 3 scripts: `resolve_env.py`, `encoder.py`, `doctor.py`, `scan_media.py`, `eis_stabilize.py`, `master_encode.py`, `verify_outputs.py`.
+- Official Firebase Hosting website (`site/`).

@@ -19,7 +19,8 @@ members.json
 Exports/
 Processed_*/
 
-# Python & OS artifacts
+# Hosting cache & OS artifacts
+.firebase/
 __pycache__/
 *.py[cod]
 .venv/

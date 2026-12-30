@@ -38,7 +38,7 @@ def verify_one(
     cmd = [
         ffprobe, "-v", "error",
         "-show_entries",
-        "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,color_space,color_primaries,color_transfer,sample_rate,channels,duration",
+        "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,color_space,color_primaries,color_transfer,color_range,sample_rate,channels,duration",
         "-show_entries", "format=duration,bit_rate",
         "-of", "json",
         str(path),
@@ -62,6 +62,7 @@ def verify_one(
     c_space = v.get("color_space", "unknown")
     c_prim = v.get("color_primaries", "unknown")
     c_trc = v.get("color_transfer", "unknown")
+    c_range = v.get("color_range", "unknown")
     v_dur = float(v.get("duration") or fmt.get("duration") or 0.0)
     mbps = round(float(fmt.get("bit_rate") or 0.0) / 1_000_000, 1)
 
@@ -75,6 +76,8 @@ def verify_one(
         issues.append(f"PIXFMT({pix_fmt})")
     if c_space != "bt709" or c_prim != "bt709" or c_trc != "bt709":
         issues.append(f"COLOR({c_space}/{c_trc}/{c_prim})")
+    if c_range != "tv":
+        issues.append(f"COLOR_RANGE({c_range})")
     if min_mbps > 0 and mbps < min_mbps:
         issues.append(f"BITRATE({mbps}Mbps<{min_mbps})")
 
@@ -106,7 +109,7 @@ def verify_one(
         "fps": round(fps, 2),
         "vcodec": vcodec,
         "pix_fmt": pix_fmt,
-        "color": f"{c_space}/{c_trc}/{c_prim}",
+        "color": f"{c_space}/{c_trc}/{c_prim}/{c_range}",
         "mbps": mbps,
         "audio": a_desc,
         "av_diff": round(av_diff, 4),

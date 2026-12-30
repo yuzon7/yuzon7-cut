@@ -67,7 +67,7 @@ def probe_video(ffprobe: str, path: Path) -> tuple[int, int, float]:
 
 
 def is_valid_output(ffprobe: str, path: Path) -> bool:
-    if not path.is_file() or path.stat().st_size < 1_000_000:
+    if not path.is_file() or path.stat().st_size <= 0:
         return False
     if not ffprobe:
         return True
@@ -214,7 +214,7 @@ def main() -> None:
 
     t0 = time.monotonic()
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp_trim = dst.with_name(dst.stem + ".trim_tmp.mp4")
+    tmp_trim = dst.with_name(dst.stem + ".trim_tmp.mov")
     tmp_cmd = dst.with_name(dst.stem + ".eis.cmd")
 
     seek: list[str] = []
@@ -224,7 +224,14 @@ def main() -> None:
         seek += ["-t", f"{args.duration:.4f}"]
 
     try:
-        subprocess.run([ffmpeg, "-v", "error", "-y"] + seek + ["-i", str(src), "-c:v", "copy", "-an", str(tmp_trim)], check=True)
+        # Use .mov container to support ProRes / DNxHR / PCM stream-copy cleanly,
+        # and keep audio in the same trimmed file to prevent keyframe seek A/V drift.
+        trim_cmd = [ffmpeg, "-v", "error", "-y"] + seek + ["-i", str(src)]
+        if args.audio_mode != "mute":
+            trim_cmd += ["-c", "copy", str(tmp_trim)]
+        else:
+            trim_cmd += ["-c:v", "copy", "-an", str(tmp_trim)]
+        subprocess.run(trim_cmd, check=True)
         src_w, src_h, fps = probe_video(ffprobe, tmp_trim)
         scale_f = 360.0 / min(src_w, src_h)
         work_w = max(64, (int(round(src_w * scale_f)) // 2) * 2)
@@ -258,9 +265,9 @@ def main() -> None:
 
         esc = str(tmp_cmd).replace("\\", "/").replace(":", "\\:")
         vf = f"sendcmd=f='{esc}',crop=w={crop_w}:h={crop_h}:x={int(round(mx))}:y={int(round(my))},scale={src_w}:{src_h}:flags=bicubic"
-        cmd = [ffmpeg, "-v", "error", "-y", "-threads", "0", "-i", str(tmp_trim)]
+        cmd = [ffmpeg, "-v", "error", "-y", "-threads", "0", "-i", str(tmp_trim), "-map", "0:v:0"]
         if args.audio_mode != "mute":
-            cmd += seek + ["-i", str(src), "-map", "0:v:0", "-map", "1:a:0?"]
+            cmd += ["-map", "0:a:0?"]
         cmd += ["-vf", vf] + build_intermediate_video_args(args.fmt, ffmpeg) + build_audio_args(args.audio_mode)
         if args.audio_mode != "mute":
             cmd += ["-shortest"]
