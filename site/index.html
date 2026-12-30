@@ -424,6 +424,48 @@
       </div>
     </section>
 
+    <!-- Zero-Prerequisite Onboarding Flow -->
+    <section id="quickstart" class="anchor-section py-14 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--emerald);">[START HERE] NEW USER FLOW</div>
+          <h2 id="qsTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">No Pre-Installed Skills Needed — Start in 3 Steps</h2>
+          <p id="qsSub" class="text-sm sm:text-base max-w-3xl" style="color: var(--text-secondary);">
+            Even on a brand-new machine with zero skills installed, running a single command detects DaVinci Resolve MCP status, bootstraps your workspace, and kicks off your project.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5">
+          <article class="surface-card rounded-xl p-6">
+            <div class="font-mono-code text-xs font-semibold mb-2" style="color: var(--emerald);">STEP 01 // RUN ONE COMMAND</div>
+            <h3 id="qs1Title" class="text-base font-bold mb-2">Run <code>npx yuzon7-cut</code></h3>
+            <p id="qs1Desc" class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
+              No git clone or manual skill download required. Automatically initializes <code>AGENTS.md</code>, <code>config.json</code> &amp; <code>profiles/</code>, installs skills into Claude Code &amp; Antigravity, probes GPU encoders, and checks whether DaVinci Resolve MCP is configured.
+            </p>
+            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code" style="color: var(--code-cmd);">$ npx yuzon7-cut</div>
+          </article>
+
+          <article class="surface-card rounded-xl p-6">
+            <div class="font-mono-code text-xs font-semibold mb-2" style="color: var(--accent);">STEP 02 // POINT TO FOOTAGE</div>
+            <h3 id="qs2Title" class="text-base font-bold mb-2">Check MCP &amp; Scan Read-Only</h3>
+            <p id="qs2Desc" class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
+              Requires <strong>DaVinci Resolve Studio (paid)</strong> to connect MCP. Pass <code>--source</code> (or tell your AI assistant the folder path) to run a strictly read-only Phase 0 scan: Rec.709 vs Log3/S-Log3/HLG, rotation, and VFR drift.
+            </p>
+            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code overflow-x-auto whitespace-nowrap" style="color: var(--code-cmd);">$ npx yuzon7-cut --source ./footage</div>
+          </article>
+
+          <article class="surface-card rounded-xl p-6">
+            <div class="font-mono-code text-xs font-semibold mb-2" style="color: var(--cyan);">STEP 03 // HAND OFF TO AI</div>
+            <h3 id="qs3Title" class="text-base font-bold mb-2">Review Drafts, Master &amp; Verify</h3>
+            <p id="qs3Desc" class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
+              Open the folder in Claude Code, Antigravity, Cursor, or Codex. It stops after Phase 0 for your confirmation, exports lightweight 1080p drafts first, then stabilizes (10-bit), grades, masters 4K, and runs automated QA.
+            </p>
+            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code overflow-x-auto whitespace-nowrap" style="color: var(--code-cmd);">"Read project_checklist.md &amp; continue"</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Quality & Safety Pillars -->
     <section class="py-14 border-t" style="border-color: var(--border-subtle);">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
@@ -1515,6 +1557,44 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
       setTxt("resCard3Title", rc.c3t, false); setTxt("resCard3Desc", rc.c3d, false);
       setTxt("resCard4Title", rc.c4t, false); setTxt("resCard4Desc", rc.c4d, false);
 
+
+      const QS_COPY = {
+        "zh-TW": {
+          title: "不用先裝任何 Skill，新使用者 3 步直接開始",
+          sub: "即使是一台全新的電腦、沒下載過任何 Skill，只要打一行 npx yuzon7-cut，就能自動偵測 DaVinci Resolve MCP 狀態、初始化工作區並直接開案。",
+          s1t: "輸入 npx yuzon7-cut",
+          s1d: "不用 git clone 也不用自己抓 Skill。自動建立 AGENTS.md、config.json 與 profiles/，同步安裝 Skill 到 Claude Code 與 Antigravity，實測探測 GPU 編碼器並偵測 DaVinci Resolve MCP 狀態。",
+          s2t: "確認 MCP 狀態＋唯讀掃描素材",
+          s2d: "需要 DaVinci Resolve Studio（付費版）才能加入並連線 MCP。加上 --source（或直接把路徑丟給 AI），就會唯讀掃描 Rec.709 / Log3 / S-Log3 / HLG、旋轉標籤與 VFR 風險。",
+          s3t: "交給 AI 助理開始剪輯任務",
+          s3d: "用 Claude Code / Antigravity / Cursor / Codex 開啟該資料夾。Phase 0 掃描完會先停住等你確認，再走 Draft-First 1080p 初剪 → 10-bit 防抖 → 4K 調色精修 → 自動 QA 驗收。"
+        },
+        "zh-CN": {
+          title: "无需预装任何 Skill，新用户 3 步直接开始",
+          sub: "即使是全新电脑、没下载过任何 Skill，只要运行一行 npx yuzon7-cut，即可自动检测 DaVinci Resolve MCP 状态、初始化工作区并开始任务。",
+          s1t: "运行 npx yuzon7-cut",
+          s1d: "无需 git clone 或手动下载 Skill。自动生成 AGENTS.md、config.json 与 profiles/，自动安装 Skill 到 Claude Code 与 Antigravity，实测 GPU 编码器并检测 DaVinci Resolve MCP 状态。",
+          s2t: "确认 MCP 状态 + 只读扫描素材",
+          s2d: "需要 DaVinci Resolve Studio（付费版）才能接入 MCP。加上 --source（或直接告诉 AI 路径），即可只读扫描 Rec.709 / Log3 / S-Log3 / HLG、旋转标记与 VFR 风险。",
+          s3t: "交给 AI 助手开始剪辑任务",
+          s3d: "用 Claude Code / Antigravity / Cursor / Codex 打开该目录。Phase 0 扫描后会先停下等你确认，再执行 1080p 初剪 → 10-bit 防抖 → 4K 调色精修 → 自动 QA 验收。"
+        },
+        "en": {
+          title: "No Pre-Installed Skills Needed — Start in 3 Steps",
+          sub: "Even on a brand-new machine with zero skills installed, running a single command detects DaVinci Resolve MCP status, bootstraps your workspace, and kicks off your project.",
+          s1t: "Run npx yuzon7-cut",
+          s1d: "No git clone or manual skill download required. Automatically initializes AGENTS.md, config.json & profiles/, installs skills into Claude Code & Antigravity, probes GPU encoders, and checks whether DaVinci Resolve MCP is configured.",
+          s2t: "Check MCP & Scan Read-Only",
+          s2d: "Requires DaVinci Resolve Studio (paid) to connect MCP. Pass --source (or tell your AI assistant the folder path) to run a strictly read-only Phase 0 scan: Rec.709 vs Log3/S-Log3/HLG, rotation, and VFR drift.",
+          s3t: "Review Drafts, Master & Verify",
+          s3d: "Open the folder in Claude Code, Antigravity, Cursor, or Codex. It stops after Phase 0 for your confirmation, exports lightweight 1080p drafts first, then stabilizes (10-bit), grades, masters 4K, and runs automated QA."
+        }
+      };
+      const qc = QS_COPY[currentLang] || QS_COPY.en;
+      setTxt("qsTitle", qc.title, false); setTxt("qsSub", qc.sub, false);
+      setTxt("qs1Title", qc.s1t, false); setTxt("qs1Desc", qc.s1d, false);
+      setTxt("qs2Title", qc.s2t, false); setTxt("qs2Desc", qc.s2d, false);
+      setTxt("qs3Title", qc.s3t, false); setTxt("qs3Desc", qc.s3d, false);
       renderCommands();
       renderAgentTab(currentAgent);
       renderMatrix();
