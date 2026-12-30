@@ -248,28 +248,6 @@
       .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
 
-    /* Global smooth cursor-following ambient glow */
-    #cursorGlow {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 560px;
-      height: 560px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 15;
-      opacity: 0;
-      transform: translate3d(-9999px, -9999px, 0);
-      background:
-        radial-gradient(circle at 42% 45%, rgba(245, 158, 11, 0.19) 0%, rgba(56, 189, 248, 0.12) 34%, rgba(52, 211, 153, 0.05) 56%, transparent 72%);
-      filter: blur(22px);
-      mix-blend-mode: screen;
-      transition: opacity 0.3s ease;
-    }
-    body:hover #cursorGlow {
-      opacity: 1;
-    }
-
     /* Stronger spotlight glow on cards + technical spec tiles */
     .surface-card::before,
     .surface-alt::before,
@@ -308,13 +286,11 @@
       opacity: 1;
     }
     @media (prefers-reduced-motion: reduce) {
-      #cursorGlow { display: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30">
   <div id="scrollProgress"></div>
-  <div id="cursorGlow" aria-hidden="true"></div>
   <div id="top"></div>
 
   <!-- Sticky Header -->
@@ -1751,26 +1727,6 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
       revealEls.forEach((el) => io.observe(el));
     } else {
       revealEls.forEach((el) => el.classList.add('is-visible'));
-    }
-
-    // Enhanced global mouse spotlight (smooth spring follow)
-    const glowEl = document.getElementById('cursorGlow');
-    if (glowEl && window.matchMedia('(pointer: fine)').matches) {
-      let gx = -9999, gy = -9999, tx = -9999, ty = -9999;
-      let started = false;
-      window.addEventListener('mousemove', (e) => {
-        tx = e.clientX - 280;
-        ty = e.clientY - 280;
-        if (!started) { gx = tx; gy = ty; started = true; }
-      }, { passive: true });
-      document.addEventListener('mouseleave', () => { glowEl.style.opacity = '0'; });
-      document.addEventListener('mouseenter', () => { glowEl.style.opacity = '1'; });
-      (function animateGlow() {
-        gx += (tx - gx) * 0.16;
-        gy += (ty - gy) * 0.16;
-        glowEl.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
-        requestAnimationFrame(animateGlow);
-      })();
     }
 
     // Track cursor across surface cards, alt tiles & code shells
