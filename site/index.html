@@ -375,9 +375,9 @@
           <div class="flex items-start gap-3">
             <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded font-mono-code text-[10px] font-bold uppercase tracking-wider" style="background: rgba(245, 158, 11, 0.2); color: var(--accent); border: 1px solid var(--border-accent);">STUDIO REQUIRED</span>
             <div>
-              <div id="studioBannerTitle" class="text-sm font-bold text-stone-100 mb-1">DaVinci Resolve Studio (Paid) Required for MCP</div>
+              <div id="studioBannerTitle" class="text-sm font-bold text-stone-100 mb-1">Requires DaVinci Resolve Studio (Paid) to Use This Skill</div>
               <p id="studioBannerDesc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
-                Full automation—including DaVinci Resolve MCP, external Python Scripting API, 10-bit 4:2:2 H.264/HEVC GPU decoding, and native GPU Temporal/Spatial Noise Reduction—requires <strong class="text-amber-300">DaVinci Resolve Studio (paid license)</strong>. The free edition blocks external scripting in modern builds and lacks 10-bit hardware decode.
+                This skill requires <strong class="text-amber-300">DaVinci Resolve Studio (paid edition)</strong> to run. Only Studio unlocks the external Python/Lua Scripting API needed to add and connect DaVinci Resolve MCP, plus 10-bit 4:2:2 GPU decoding and native GPU noise reduction.
               </p>
             </div>
           </div>
@@ -1474,8 +1474,8 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
 
       const RESOLVE_COPY = {
         "zh-TW": {
-          bannerTitle: "必須使用 DaVinci Resolve Studio（付費版）才能加入 MCP",
-          bannerDesc: "完整自動化功能——包含 DaVinci Resolve MCP 連線、外部 Python Scripting API、10-bit 4:2:2 H.264/HEVC 硬體解碼與原生 GPU 時域／空域降噪——皆必須使用 <strong class='text-amber-300'>DaVinci Resolve Studio 付費版</strong>（免費版限制外部腳本自動化，且不支援 10-bit 硬體解碼）。",
+          bannerTitle: "必須使用 DaVinci Resolve Studio（付費版）才能使用此 Skill",
+          bannerDesc: "使用此 Skill 必須具備 <strong class='text-amber-300'>DaVinci Resolve Studio（付費版）</strong>。只有付費版開放外部 Python／Lua Scripting API，才能加入並連線 DaVinci Resolve MCP，並提供 10-bit 4:2:2 硬體解碼與原生 GPU 降噪。",
           secTitle: "專為 DaVinci Resolve Studio（付費版）打造的專業核心",
           secSub: "yuzon7-cut 深度整合 DaVinci Resolve Studio 的色彩科學與自動化介面：由 Resolve 負責時間軸組裝、節點調色與 Quick Export，再交給 FFmpeg 完成批次掃描、防抖、母帶編碼與 QA 驗收。",
           c1t: "外部 Scripting 與 MCP", c1d: "只有 DaVinci Resolve Studio（付費版）開放外部 Python／Lua Scripting API，才能加入並連線 DaVinci Resolve MCP，讓 AI 助理自動建時間軸、剪輯、縮放構圖與匯出。",
@@ -1484,8 +1484,8 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
           c4t: "Studio 原生 GPU 降噪", c4d: "付費版內建 DaVinci Neural Engine 與 GPU 時域／空域降噪，特別適合低光源夜場畫面，並可搭配 FFmpeg 溫和母帶濾鏡使用。"
         },
         "zh-CN": {
-          bannerTitle: "必须使用 DaVinci Resolve Studio（付费版）才能接入 MCP",
-          bannerDesc: "完整自动化功能——包括 DaVinci Resolve MCP 连接、外部 Python Scripting API、10-bit 4:2:2 H.264/HEVC 硬件解码与原生 GPU 时域/空域降噪——均需使用 <strong class='text-amber-300'>DaVinci Resolve Studio 付费版</strong>。",
+          bannerTitle: "必须使用 DaVinci Resolve Studio（付费版）才能使用此 Skill",
+          bannerDesc: "使用此 Skill 必须具备 <strong class='text-amber-300'>DaVinci Resolve Studio（付费版）</strong>。只有付费版开放外部 Python/Lua Scripting API，才能添加并连接 DaVinci Resolve MCP，并提供 10-bit 4:2:2 硬件解码与原生 GPU 降噪。",
           secTitle: "专为 DaVinci Resolve Studio（付费版）打造的专业核心",
           secSub: "yuzon7-cut 深度整合 DaVinci Resolve Studio 的色彩引擎与自动化接口：由 Resolve 负责时间线组装、节点调色与 Quick Export，再交由 FFmpeg 完成扫描、防抖、母带编码与 QA 验收。",
           c1t: "外部 Scripting 与 MCP", c1d: "只有 DaVinci Resolve Studio（付费版）开放外部 Python/Lua Scripting API，才能添加并连接 DaVinci Resolve MCP，让 AI 助手自动建时间线、剪辑、构图与导出。",
@@ -1494,8 +1494,8 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
           c4t: "Studio 原生 GPU 降噪", c4d: "付费版内置 DaVinci Neural Engine 与 GPU 时域/空域降噪，适合低照度舞台画面。"
         },
         "en": {
-          bannerTitle: "DaVinci Resolve Studio (Paid) Required for MCP",
-          bannerDesc: "Full automation—including DaVinci Resolve MCP, external Python Scripting API, 10-bit 4:2:2 H.264/HEVC GPU decoding, and native GPU Temporal/Spatial Noise Reduction—requires <strong class='text-amber-300'>DaVinci Resolve Studio (paid license)</strong>. The free edition blocks external scripting in modern builds and lacks 10-bit hardware decode.",
+          bannerTitle: "Requires DaVinci Resolve Studio (Paid) to Use This Skill",
+          bannerDesc: "This skill requires <strong class='text-amber-300'>DaVinci Resolve Studio (paid edition)</strong> to run. Only Studio unlocks the external Python/Lua Scripting API needed to add and connect DaVinci Resolve MCP, plus 10-bit 4:2:2 GPU decoding and native GPU noise reduction.",
           secTitle: "Powered by DaVinci Resolve Studio (Paid Edition)",
           secSub: "yuzon7-cut is designed specifically around DaVinci Resolve Studio's professional color engine and automation APIs—handling timeline assembly, node-based Log restoration, and Quick Export while FFmpeg handles fast batch scanning, stabilization, and QA.",
           c1t: "External API Access", c1d: "Only DaVinci Resolve Studio (paid license) unlocks the external Python/Lua Scripting API required to add and connect DaVinci Resolve MCP—enabling AI assistants to create timelines, trim clips, frame shots, and trigger renders.",
