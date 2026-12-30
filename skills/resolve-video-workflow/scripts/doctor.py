@@ -6,6 +6,7 @@ Checks Python version, FFmpeg/FFprobe availability, hardware encoders, and DaVin
 from __future__ import annotations
 
 import argparse
+import json
 import platform
 import subprocess
 import sys
@@ -13,6 +14,39 @@ from pathlib import Path
 
 from encoder import detect_available_encoders, select_encoder
 from resolve_env import connect_resolve, get_resolve_paths, load_config, resolve_binary
+
+
+def detect_resolve_mcp() -> dict[str, list[str]]:
+    """
+    Safely checks standard AI assistant MCP config files for any DaVinci Resolve MCP entry.
+    Only inspects server names — never prints secrets, env vars, or command arguments.
+    """
+    home = Path.home()
+    candidates = [
+        Path.cwd() / ".mcp.json",
+        home / ".claude.json",
+        home / ".claude" / "settings.json",
+        home / ".gemini" / "antigravity" / "mcp_config.json",
+        home / ".gemini" / "config" / "mcp_config.json",
+    ]
+    found: dict[str, list[str]] = {}
+    for cfg_file in candidates:
+        if not cfg_file.is_file():
+            continue
+        try:
+            data = json.loads(cfg_file.read_text(encoding="utf-8-sig"))
+        except Exception:
+            continue
+        servers = data.get("mcpServers") or {}
+        if not isinstance(servers, dict):
+            continue
+        matches = [
+            name for name in servers.keys()
+            if "resolve" in name.lower() or "davinci" in name.lower()
+        ]
+        if matches:
+            found[str(cfg_file.name)] = matches
+    return found
 
 
 def get_first_line(cmd: list[str]) -> str:
@@ -68,6 +102,13 @@ def main() -> None:
             print(f"Resolve Live: ERROR ({exc})")
     else:
         print("Resolve Live: Scripting modules directory not found")
+
+    mcp_hits = detect_resolve_mcp()
+    if mcp_hits:
+        summary = "; ".join(f"{k}: {', '.join(v)}" for k, v in mcp_hits.items())
+        print(f"Resolve MCP : DETECTED ({summary})")
+    else:
+        print("Resolve MCP : NOT CONFIGURED (will fall back to Resolve Python Scripting API / standalone FFmpeg CLI)")
 
     print("\nNote: DaVinci Resolve Free limits external scripting and 10-bit 4:2:2 H.264/HEVC decode.")
     print("      Use DaVinci Resolve Studio for full automation, or transcode 10-bit Log to DNxHR HQX / ProRes 422 HQ.")

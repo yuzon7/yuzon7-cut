@@ -53,33 +53,23 @@ resolve-ai-workflow-oss/
 
 ## Quick Start (`npx yuzon7-cut`)
 
-> When hosted as a **private GitHub repo**, run via `npx github:yuzon7/yuzon7-cut` (requires GitHub auth) or publish to an npm private scope/registry as `yuzon7-cut`.
+> Run directly with **`npx yuzon7-cut`** (once published to npm) or **`npx github:yuzon7/yuzon7-cut`** (for the private GitHub repo).
 
-1. **Install the skill for Claude Code / Antigravity**:
+1. **Zero-arg bootstrap wizard** (auto-initializes workspace, installs skills for Claude Code & Antigravity, checks Python/FFmpeg/Resolve API/MCP status):
    ```bash
-   npx github:yuzon7/yuzon7-cut install-skill all
+   npx github:yuzon7/yuzon7-cut
    ```
-2. **Initialize a workspace**:
+   Or bootstrap and immediately scan a read-only source folder:
    ```bash
-   npx github:yuzon7/yuzon7-cut init .
-   cp config.example.json config.json
+   npx github:yuzon7/yuzon7-cut --source /path/to/camera-footage
    ```
-3. **Run environment diagnostics**:
+2. **Individual commands**:
    ```bash
    npx github:yuzon7/yuzon7-cut doctor
-   ```
-4. **Scan a read-only source folder**:
-   ```bash
-   npx github:yuzon7/yuzon7-cut scan \
-     --source /path/to/camera-footage \
-     --profiles profiles/camera_profiles.json \
-     --markdown project_checklist.md
-   ```
-5. **Verify mastered outputs**:
-   ```bash
-   npx github:yuzon7/yuzon7-cut verify \
-     --target ./Exports/Masters \
-     --report verify_report.md
+   npx github:yuzon7/yuzon7-cut scan --source /path/to/camera-footage --markdown project_checklist.md
+   npx github:yuzon7/yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing
+   npx github:yuzon7/yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing
+   npx github:yuzon7/yuzon7-cut verify --target ./Exports/Masters --report verify_report.md
    ```
 
 ---
