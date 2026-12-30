@@ -349,7 +349,7 @@
       <div class="ambient-orb orb-b"></div>
       <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">v1.0.4</span><span>LIVE</span></span>
+          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">latest</span><span>LIVE</span></span>
           <span data-i18n="hero_meta" class="font-mono-code text-xs px-2.5 py-1 rounded surface-alt" style="color: var(--text-secondary);">Cross-Platform &bull; Zero npm Dependencies &bull; MIT</span>
         </div>
 
@@ -1649,12 +1649,18 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
     }
 
     async function syncLatestVersion() {
+      const badge = document.getElementById("versionBadge");
       try {
-        const res = await fetch("https://registry.npmjs.org/yuzon7-cut/latest");
+        const cached = localStorage.getItem("yuzon7_latest_ver");
+        if (cached && badge) badge.textContent = "v" + cached;
+      } catch (_) {}
+      try {
+        const res = await fetch("https://registry.npmjs.org/yuzon7-cut/latest", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.version) {
-          document.getElementById("versionBadge").textContent = "v" + data.version;
+          if (badge) badge.textContent = "v" + data.version;
+          try { localStorage.setItem("yuzon7_latest_ver", data.version); } catch (_) {}
         }
       } catch (_) {}
     }
