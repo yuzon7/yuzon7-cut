@@ -63,10 +63,13 @@ A modular, AI-assistant-agnostic 5-phase workflow. Tool paths use relative refer
 3. **Verify timeline FPS before appending clips**:
    - Set `useCustomSettings: "1"`, resolution, and target frame rate on every new timeline.
    - Read back `timeline.GetSetting("timelineFrameRate")` and confirm it matches the source/preset (e.g. `59.94`) rather than silently defaulting to `24` before appending any clip.
-4. **Steady multi-cam / compilation pacing defaults**:
-   - Avoid gratuitous zoom-in/zoom-out pulses.
-   - Target steady shot lengths (~**4–10 seconds** per cut) on the beat.
-   - Prefer clips from the same venue/lighting to avoid harsh brightness flashing.
+4. **Steady multi-cam / compilation pacing & cut rules**:
+   - **Cut with a reason**: A clean one-take shot is valid. Switch cameras only to dodge obstruction, mark a phrase change, show a costume/venue change, or get a clearly better angle.
+   - **Cut selection priority**: (1) unobstructed face & hands -> (2) motion sync -> (3) matching subject size/position (or clearly distinct framing, avoid "slightly off") -> (4) matching color (skin tones & whites must not jump).
+   - **Phrase rhythm**: Default to cutting on the start of every **4-bar phrase** (~6–8s); speed up to 2 bars only in the final chorus. Never cut through hair flips, turns, kicks, or ending poses; hold opening and ending poses for at least **4s**.
+   - **Hard cuts & static framing**: Avoid gratuitous zoom-in/zoom-out pulses. Use **fixed** per-clip zoom/offset when aligning subjects.
+   - **Dual-cut option**: Keep full versions under **3 minutes** (Reels/Shorts friendly); optionally deliver a **25–40s highlight cut** (starting on the chorus with 3–6 cuts) for discovery reach.
+   - **Quick edit check**: No flashing when watched muted, limbs match across cuts (±3 frames), consistent skin/whites, subject never blocked >0.5s, no 3 identical-length short cuts in a row.
 5. **Proxy Media rules** (when 1080p proxies are needed for smooth 4K editing):
    - Store proxies inside the workspace under `Proxies/<label>/` — **never** in OS temp folders.
    - Prefer Resolve native Proxy Media; if generating with FFmpeg, preserve source **timecode** (`-map_metadata 0` / `-timecode`) and exact frame count.

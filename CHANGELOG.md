@@ -2,6 +2,11 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.8] — 2026-12-30
+
+### Improved
+- **Distilled multi-cam & fancam pacing rules**: Added 6 concise universal rules in Phase 1 covering cut-with-a-reason, cut selection priority (obstruction -> sync -> framing -> color), 4-bar phrase rhythm, hard cuts with static framing, optional dual-length delivery (25–40s highlight + <3m full), and a 5-point visual mute-review checklist.
+
 ## [1.0.7] — 2026-12-30
 
 ### Improved
