@@ -151,11 +151,19 @@ function handleBootstrap(args) {
   const doctorExit = runPython("doctor.py");
 
   if (sourceDir) {
+    const resolvedSrc = path.resolve(sourceDir);
+    const leaf = path.basename(resolvedSrc);
+    const parent = path.basename(path.dirname(resolvedSrc));
+    const label = /^\d{1,2}$/.test(leaf) && /^\d{1,2}$/.test(parent)
+      ? `${parent.padStart(2, "0")}${leaf.padStart(2, "0")}`
+      : leaf;
+    const jsonOut = path.join(".yuzon7-cut", `${label}_scan.json`);
+    const mdOut = `${label}_checklist.md`;
     console.log(`\n[Phase 0] Running read-only media scan on: ${sourceDir}`);
     const scanExit = runPython("scan_media.py", [
       "--source", sourceDir,
-      "--output", "project_scan.json",
-      "--markdown", "project_checklist.md",
+      "--output", jsonOut,
+      "--markdown", mdOut,
     ]);
     process.exit(scanExit);
   }

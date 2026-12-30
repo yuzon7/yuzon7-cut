@@ -135,12 +135,22 @@ def probe_clip(ffprobe: str, path: Path, profiles: list[dict[str, Any]]) -> dict
     }
 
 
+def derive_project_label(source: Path) -> str:
+    """Combines month + day folders (e.g. .../11/26 -> 11-26) instead of leaving just '26'."""
+    name = source.name
+    parent = source.parent.name if source.parent else ""
+    if name.isdigit() and len(name) <= 2 and parent.isdigit() and len(parent) <= 2:
+        return f"{parent.zfill(2)}-{name.zfill(2)}"
+    return name
+
+
 def write_markdown(records: list[dict[str, Any]], source: Path, out_md: Path) -> None:
+    label = derive_project_label(source)
     n_log = sum(1 for r in records if r["is_log"])
     n_std = len(records) - n_log
     n_vfr = sum(1 for r in records if any(f.startswith("VFR_RISK") for f in r["flags"]))
     lines = [
-        f"# Media Scan Report — `{source.name}`",
+        f"# Media Scan Report — `{label}`",
         "",
         f"- Total clips: **{len(records)}** (Standard: **{n_std}**, Log: **{n_log}**, VFR risk: **{n_vfr}**)",
         "",
@@ -155,6 +165,12 @@ def write_markdown(records: list[dict[str, Any]], source: Path, out_md: Path) ->
             f"{r['codec']} / `{r['pix_fmt']}` | {r['bitrate_mbps']} Mbps | "
             f"**{r['profile_label']}** | {flag_s} | pending |"
         )
+    lines += [
+        "",
+        "## Visual Analysis & Rough-Cut Suggestions",
+        "",
+        "<!-- AI assistant: append thumbnail review (subjects, obstructions, rough-cut plan) here instead of creating a separate file. -->",
+    ]
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

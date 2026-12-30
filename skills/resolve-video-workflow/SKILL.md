@@ -41,9 +41,10 @@ A modular, AI-assistant-agnostic 5-phase workflow. All tool paths use relative r
    python scripts/scan_media.py \
      --source /path/to/source \
      --profiles ../../profiles/camera_profiles.json \
-     --output project_scan.json \
-     --markdown project_checklist.md
+     --output .yuzon7-cut/<label>_scan.json \
+     --markdown <label>_checklist.md
    ```
+   - **Single checklist rule**: Keep machine JSON inside `.yuzon7-cut/` and append visual thumbnail analysis & rough-cut suggestions into the **same `<label>_checklist.md`** file instead of creating extra separate Markdown files.
 3. **Mandatory Phase 0 Report (Always include before waiting for confirmation)**:
    - **DaVinci Resolve MCP Status**: explicitly report `DETECTED` (with server name) or `NOT CONFIGURED`.
    - **Resolve Live Connection**: explicitly report `CONNECTED` (plus current open project name) or `NOT CONNECTED`.

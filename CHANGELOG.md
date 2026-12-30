@@ -2,6 +2,12 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.4] — 2026-12-30
+
+### Improved
+- **Single human-readable checklist**: `npx yuzon7-cut <folder>` now writes machine JSON to `.yuzon7-cut/<label>_scan.json` and consolidates the technical table + visual analysis section into one `<label>_checklist.md` file (no more scattered `project_scan.json` / `project_checklist.md` / separate analysis files).
+- **Smarter folder labels**: `scan_media.py` and `yuzon7-cut.js` now combine month+day directory names (e.g. `.../11/26` → `11-26` / `1126`) instead of displaying only `26`.
+
 ## [1.0.3] — 2026-12-30
 
 ### Improved
