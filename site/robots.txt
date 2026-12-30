@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yuzon7-cut-web.web.app/sitemap.xml
