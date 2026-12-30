@@ -322,6 +322,10 @@
           <option value="fr">Français</option>
           <option value="de">Deutsch</option>
         </select>
+        <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono-code font-medium btn-ghost">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span>GitHub</span>
+        </a>
         <button type="button" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" class="md:hidden p-2 rounded-lg btn-ghost cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
@@ -334,6 +338,7 @@
       <a href="#terminal-demo" data-i18n="nav_output" class="block py-1.5 hover:text-amber-400">live_output</a>
       <a href="#commands" data-i18n="nav_commands" class="block py-1.5 hover:text-amber-400">commands</a>
       <a href="#assistants" data-i18n="nav_assistants" class="block py-1.5 hover:text-amber-400">assistants</a>
+      <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="block py-1.5 text-amber-400">GitHub Repo</a>
     </div>
   </header>
 
@@ -344,7 +349,7 @@
       <div class="ambient-orb orb-b"></div>
       <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">v1.0.2</span><span>LIVE</span></span>
+          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">v1.0.4</span><span>LIVE</span></span>
           <span data-i18n="hero_meta" class="font-mono-code text-xs px-2.5 py-1 rounded surface-alt" style="color: var(--text-secondary);">Cross-Platform &bull; Zero npm Dependencies &bull; MIT</span>
         </div>
 
@@ -495,7 +500,7 @@
             <p id="qs3Desc" class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
               Open the folder in Claude Code, Antigravity, Cursor, or Codex. It stops after Phase 0 for your confirmation, exports lightweight 1080p drafts first, then stabilizes (10-bit), grades, masters 4K, and runs automated QA.
             </p>
-            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code break-words whitespace-normal leading-relaxed" style="color: var(--code-cmd);">"Read project_checklist.md &amp; continue"</div>
+            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code break-words whitespace-normal leading-relaxed" style="color: var(--code-cmd);">"Read 1126_checklist.md &amp; continue"</div>
           </article>
         </div>
       </div>
@@ -1606,7 +1611,7 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
           s2t: "確認 MCP 狀態＋唯讀掃描素材",
           s2d: "需要 DaVinci Resolve Studio（付費版）才能加入並連線 MCP。直接把資料夾路徑接在指令後（或丟給 AI），就會唯讀掃描 Rec.709 / Log3 / S-Log3 / HLG、旋轉標籤與 VFR 風險。",
           s3t: "交給 AI 助理開始剪輯任務",
-          s3d: "用 Claude Code / Antigravity / Cursor / Codex 開啟該資料夾。Phase 0 掃描完會先停住等你確認，再走 Draft-First 1080p 初剪 → 10-bit 防抖 → 4K 調色精修 → 自動 QA 驗收。"
+          s3d: "用 Claude Code / Antigravity / Cursor / Codex 開啟該資料夾。Phase 0 強制回報 MCP 狀態與縮圖檢查（單一清單檔），停住等你確認，再走 Draft-First 1080p 初剪 → 10-bit 防抖 → 4K 調色精修 → 自動 QA 驗收。"
         },
         "zh-CN": {
           title: "无需预装任何 Skill，新用户 3 步直接开始",
