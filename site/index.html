@@ -344,7 +344,7 @@
       <div class="ambient-orb orb-b"></div>
       <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">v1.0.0</span><span>LIVE</span></span>
+          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">v1.0.2</span><span>LIVE</span></span>
           <span data-i18n="hero_meta" class="font-mono-code text-xs px-2.5 py-1 rounded surface-alt" style="color: var(--text-secondary);">Cross-Platform &bull; Zero npm Dependencies &bull; MIT</span>
         </div>
 
@@ -372,8 +372,8 @@
 
         <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm mb-8" style="color: var(--text-secondary);">
           <span data-i18n="hero_direct_scan" class="font-mono-code" style="color: var(--text-muted);">// direct scan:</span>
-          <code class="font-mono-code px-2 py-1 rounded surface-alt text-xs text-amber-200">npx yuzon7-cut scan --source ./footage</code>
-          <button type="button" data-copy="npx yuzon7-cut scan --source ./footage" data-i18n="btn_copy_lower" class="copy-btn font-mono-code underline text-xs cursor-pointer" style="color: var(--accent);">copy</button>
+          <code class="font-mono-code px-2 py-1 rounded surface-alt text-xs text-amber-200">npx yuzon7-cut ./footage</code>
+          <button type="button" data-copy="npx yuzon7-cut ./footage" data-i18n="btn_copy_lower" class="copy-btn font-mono-code underline text-xs cursor-pointer" style="color: var(--accent);">copy</button>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
@@ -486,7 +486,7 @@
             <p id="qs2Desc" class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
               Requires <strong>DaVinci Resolve Studio (paid)</strong> to connect MCP. Pass <code>--source</code> (or tell your AI assistant the folder path) to run a strictly read-only Phase 0 scan: Rec.709 vs Log3/S-Log3/HLG, rotation, and VFR drift.
             </p>
-            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code break-words whitespace-normal leading-relaxed" style="color: var(--code-cmd);">$ npx yuzon7-cut --source ./footage</div>
+            <div class="code-shell rounded-lg px-3 py-2 text-xs font-mono-code break-words whitespace-normal leading-relaxed" style="color: var(--code-cmd);">$ npx yuzon7-cut ./footage</div>
           </article>
 
           <article class="surface-card rounded-xl p-6">
@@ -741,6 +741,7 @@
         foot_issues: "Issues",
         cmd_comments: [
           "# 1. Bootstrap workspace, install skills & check Resolve MCP status",
+          "#    Update to latest version & refresh installed AI skills",
           "# 2. Run environment diagnostics (Python, FFmpeg, 1-frame GPU probe, Resolve API)",
           "# 3. Read-only media scan with color profile, rotation & VFR detection",
           "# 4. Optional pure 2D EIS stabilization (defaults to 10-bit DNxHR HQX)",
@@ -820,6 +821,7 @@
         foot_issues: "問題回報",
         cmd_comments: [
           "# 1. 自動初始化工作區、安裝 AI 技能並檢查 Resolve MCP 狀態",
+          "#    檢查 npm 最新版本並更新已安裝的 AI 技能",
           "# 2. 執行環境健檢（Python、FFmpeg、1 幀 GPU 實測探測、Resolve API）",
           "# 3. 唯讀掃描素材資料夾（色彩分類、旋轉標記、VFR 風險檢查）",
           "# 4. 可選純 2D EIS 防抖（預設輸出 10-bit DNxHR HQX 並支援續傳）",
@@ -899,6 +901,7 @@
         foot_issues: "问题反馈",
         cmd_comments: [
           "# 1. 自动初始化工作区、安装 AI 技能并检查 Resolve MCP 状态",
+          "#    检查 npm 最新版本并更新已安装的 AI 技能",
           "# 2. 运行环境体检（Python、FFmpeg、1 帧 GPU 探测、Resolve API）",
           "# 3. 只读扫描素材目录（色彩分类、旋转标记、VFR 风险检测）",
           "# 4. 可选纯 2D EIS 防抖（默认输出 10-bit DNxHR HQX 并支持续传）",
@@ -1318,8 +1321,9 @@
 
     const CLI_CMDS = [
       "npx yuzon7-cut",
+      "npx yuzon7-cut up",
       "npx yuzon7-cut doctor",
-      "npx yuzon7-cut scan --source ./footage --markdown ./checklist.md",
+      "npx yuzon7-cut ./footage --markdown ./checklist.md",
       "npx yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing",
       "npx yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing",
       "npx yuzon7-cut verify --target ./Exports/Masters --report verify.md"
@@ -1347,8 +1351,8 @@ Resolve Live  : CONNECTED (project: 1005_Showcase_4K)
 MCP Server    : DETECTED (davinci-resolve-mcp active)`
       },
       scan: {
-        title: "npx yuzon7-cut scan --source ./footage --markdown ./checklist.md",
-        cmd: "npx yuzon7-cut scan --source ./footage --markdown ./checklist.md",
+        title: "npx yuzon7-cut ./footage --markdown ./checklist.md",
+        cmd: "npx yuzon7-cut ./footage --markdown ./checklist.md",
         output: `Scanning ./footage (strictly read-only)...
   C0014.MP4 | vertical | 2160x3840 | 59.94/59.94 fps | Canon Log 3 (10-bit) | OK
   C0015.MP4 | vertical | 2160x3840 | 59.94/59.94 fps | Rec.709 (8-bit)      | FULL_RANGE_YUVJ
@@ -1600,7 +1604,7 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
           s1t: "輸入 npx yuzon7-cut",
           s1d: "不用 git clone 也不用自己抓 Skill。自動建立 AGENTS.md、config.json 與 profiles/，同步安裝 Skill 到 Claude Code 與 Antigravity，實測探測 GPU 編碼器並偵測 DaVinci Resolve MCP 狀態。",
           s2t: "確認 MCP 狀態＋唯讀掃描素材",
-          s2d: "需要 DaVinci Resolve Studio（付費版）才能加入並連線 MCP。加上 --source（或直接把路徑丟給 AI），就會唯讀掃描 Rec.709 / Log3 / S-Log3 / HLG、旋轉標籤與 VFR 風險。",
+          s2d: "需要 DaVinci Resolve Studio（付費版）才能加入並連線 MCP。直接把資料夾路徑接在指令後（或丟給 AI），就會唯讀掃描 Rec.709 / Log3 / S-Log3 / HLG、旋轉標籤與 VFR 風險。",
           s3t: "交給 AI 助理開始剪輯任務",
           s3d: "用 Claude Code / Antigravity / Cursor / Codex 開啟該資料夾。Phase 0 掃描完會先停住等你確認，再走 Draft-First 1080p 初剪 → 10-bit 防抖 → 4K 調色精修 → 自動 QA 驗收。"
         },
@@ -1620,7 +1624,7 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
           s1t: "Run npx yuzon7-cut",
           s1d: "No git clone or manual skill download required. Automatically initializes AGENTS.md, config.json & profiles/, installs skills into Claude Code & Antigravity, probes GPU encoders, and checks whether DaVinci Resolve MCP is configured.",
           s2t: "Check MCP & Scan Read-Only",
-          s2d: "Requires DaVinci Resolve Studio (paid) to connect MCP. Pass --source (or tell your AI assistant the folder path) to run a strictly read-only Phase 0 scan: Rec.709 vs Log3/S-Log3/HLG, rotation, and VFR drift.",
+          s2d: "Requires DaVinci Resolve Studio (paid) to connect MCP. Pass your folder path directly (e.g. npx yuzon7-cut ./footage) to run a strictly read-only Phase 0 scan: Rec.709 vs Log3/S-Log3/HLG, rotation, and VFR drift.",
           s3t: "Review Drafts, Master & Verify",
           s3d: "Open the folder in Claude Code, Antigravity, Cursor, or Codex. It stops after Phase 0 for your confirmation, exports lightweight 1080p drafts first, then stabilizes (10-bit), grades, masters 4K, and runs automated QA."
         }
