@@ -51,27 +51,33 @@ resolve-ai-workflow-oss/
 
 ---
 
-## Quick Start
+## Quick Start (`npx yuzon7-cut`)
 
-1. **Prerequisites**: Python 3.10+, `ffmpeg` & `ffprobe` in `PATH` (or configured in `config.json`), and DaVinci Resolve.
-2. **Create local config**:
+> When hosted as a **private GitHub repo**, run via `npx github:yuzon7/yuzon7-cut` (requires GitHub auth) or publish to an npm private scope/registry as `yuzon7-cut`.
+
+1. **Install the skill for Claude Code / Antigravity**:
    ```bash
+   npx github:yuzon7/yuzon7-cut install-skill all
+   ```
+2. **Initialize a workspace**:
+   ```bash
+   npx github:yuzon7/yuzon7-cut init .
    cp config.example.json config.json
    ```
 3. **Run environment diagnostics**:
    ```bash
-   python skills/resolve-video-workflow/scripts/doctor.py
+   npx github:yuzon7/yuzon7-cut doctor
    ```
 4. **Scan a read-only source folder**:
    ```bash
-   python skills/resolve-video-workflow/scripts/scan_media.py \
+   npx github:yuzon7/yuzon7-cut scan \
      --source /path/to/camera-footage \
      --profiles profiles/camera_profiles.json \
      --markdown project_checklist.md
    ```
 5. **Verify mastered outputs**:
    ```bash
-   python skills/resolve-video-workflow/scripts/verify_outputs.py \
+   npx github:yuzon7/yuzon7-cut verify \
      --target ./Exports/Masters \
      --report verify_report.md
    ```

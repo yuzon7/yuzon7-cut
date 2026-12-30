@@ -1,0 +1,32 @@
+{
+  "name": "yuzon7-cut",
+  "version": "1.0.0",
+  "description": "Cross-platform, AI-assistant-agnostic DaVinci Resolve + FFmpeg Draft-First video editing workflow CLI & skill pack.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "yuzon7-cut": "./bin/yuzon7-cut.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "profiles/",
+    "examples/",
+    "AGENTS.md",
+    "config.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "davinci-resolve",
+    "ffmpeg",
+    "video-editing",
+    "ai-workflow",
+    "claude-code",
+    "antigravity",
+    "skill"
+  ]
+}
