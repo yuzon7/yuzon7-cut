@@ -247,10 +247,74 @@
       .ambient-orb, .live-dot, .term-cursor, .tab-fade { animation: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
+
+    /* Global smooth cursor-following ambient glow */
+    #cursorGlow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 560px;
+      height: 560px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      background:
+        radial-gradient(circle at 42% 45%, rgba(245, 158, 11, 0.19) 0%, rgba(56, 189, 248, 0.12) 34%, rgba(52, 211, 153, 0.05) 56%, transparent 72%);
+      filter: blur(22px);
+      mix-blend-mode: screen;
+      transition: opacity 0.3s ease;
+    }
+    body:hover #cursorGlow {
+      opacity: 1;
+    }
+
+    /* Stronger spotlight glow on cards + technical spec tiles */
+    .surface-card::before,
+    .surface-alt::before,
+    .code-shell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 158, 11, 0.28), rgba(56, 189, 248, 0.16) 36%, transparent 70%);
+    }
+    .surface-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(251, 191, 36, 0.9), rgba(56, 189, 248, 0.65) 45%, transparent 72%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .surface-alt,
+    .code-shell {
+      position: relative;
+      overflow: hidden;
+    }
+    .surface-card:hover::before,
+    .surface-card:hover::after,
+    .surface-alt:hover::before,
+    .code-shell:hover::before {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #cursorGlow { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30">
   <div id="scrollProgress"></div>
+  <div id="cursorGlow" aria-hidden="true"></div>
   <div id="top"></div>
 
   <!-- Sticky Header -->
@@ -1688,6 +1752,35 @@ SUMMARY: total=2, pass=2, fail=0, leftovers=0`
     } else {
       revealEls.forEach((el) => el.classList.add('is-visible'));
     }
+
+    // Enhanced global mouse spotlight (smooth spring follow)
+    const glowEl = document.getElementById('cursorGlow');
+    if (glowEl && window.matchMedia('(pointer: fine)').matches) {
+      let gx = -9999, gy = -9999, tx = -9999, ty = -9999;
+      let started = false;
+      window.addEventListener('mousemove', (e) => {
+        tx = e.clientX - 280;
+        ty = e.clientY - 280;
+        if (!started) { gx = tx; gy = ty; started = true; }
+      }, { passive: true });
+      document.addEventListener('mouseleave', () => { glowEl.style.opacity = '0'; });
+      document.addEventListener('mouseenter', () => { glowEl.style.opacity = '1'; });
+      (function animateGlow() {
+        gx += (tx - gx) * 0.16;
+        gy += (ty - gy) * 0.16;
+        glowEl.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+        requestAnimationFrame(animateGlow);
+      })();
+    }
+
+    // Track cursor across surface cards, alt tiles & code shells
+    document.addEventListener('mousemove', (e) => {
+      const target = e.target && e.target.closest ? e.target.closest('.surface-card, .surface-alt, .code-shell') : null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      target.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
   </script>
 </body>
 </html>
