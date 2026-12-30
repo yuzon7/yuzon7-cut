@@ -52,7 +52,8 @@ function printHelp() {
 
 Usage:
   npx yuzon7-cut                     Run zero-arg bootstrap wizard (init + install-skill + doctor + MCP check)
-  npx yuzon7-cut --source <dir>      Bootstrap workspace and immediately run Phase 0 read-only media scan
+  npx yuzon7-cut <dir>               Bootstrap (non-destructive) and immediately run Phase 0 read-only scan
+  npx yuzon7-cut --source <dir>      Same as above with explicit flag
   npx yuzon7-cut <command> [args...]
 
 Commands:
@@ -96,7 +97,7 @@ function handleInit(targetArg, createConfig = false) {
   console.log(`Synced:  ${profDst}`);
 }
 
-function handleInstallSkill(target = "all") {
+function handleInstallSkill(target = "all", overwrite = true) {
   const home = os.homedir();
   const targets = {
     claude: path.join(home, ".claude", "skills", "resolve-video-workflow"),
@@ -110,6 +111,10 @@ function handleInstallSkill(target = "all") {
     process.exit(1);
   }
   for (const [name, dst] of selected) {
+    if (!overwrite && fs.existsSync(dst)) {
+      console.log(`Skipped existing skill for ${name}: ${dst} (use "npx yuzon7-cut up" to update)`);
+      continue;
+    }
     copyDir(skillSrc, dst);
     console.log(`Installed skill for ${name}: ${dst}`);
   }
@@ -139,8 +144,8 @@ function handleBootstrap(args) {
     handleInit(process.cwd(), true);
   }
   if (!skipInstall) {
-    console.log("\n[2/3] Installing skill for Claude Code & Antigravity...");
-    handleInstallSkill("all");
+    console.log("\n[2/3] Ensuring skill is installed for Claude Code & Antigravity...");
+    handleInstallSkill("all", false);
   }
   console.log("\n[3/3] Checking environment & DaVinci Resolve MCP status...");
   const doctorExit = runPython("doctor.py");
@@ -196,6 +201,9 @@ if (cmd === "up" || cmd === "update") {
 if (!cmd || cmd === "bootstrap" || cmd === "--source") {
   const allArgs = cmd ? [cmd, ...rest] : [];
   handleBootstrap(allArgs);
+}
+if (cmd && fs.existsSync(cmd) && fs.statSync(cmd).isDirectory()) {
+  handleBootstrap(["--source", cmd, ...rest]);
 }
 if (cmd === "--help" || cmd === "-h") {
   printHelp();

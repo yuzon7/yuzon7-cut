@@ -2,6 +2,13 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.2] — 2026-12-30
+
+### Added & Fixed
+- **Direct positional directory support**: `npx yuzon7-cut <folder>` now automatically runs bootstrap + Phase 0 read-only scan instead of failing with `Unknown command`.
+- **Non-destructive skill installation during bootstrap**: Existing installed skills are no longer overwritten during normal `bootstrap` / `<folder>` runs (use `npx yuzon7-cut up` or `install-skill` to explicitly update).
+- **`up` subcommand**: Added `npx yuzon7-cut up` to check npm for the latest release and refresh installed AI skills.
+
 ## [1.0.1] — 2026-12-30
 
 ### Fixed & Improved
