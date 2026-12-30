@@ -2,6 +2,14 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.7] — 2026-12-30
+
+### Improved
+- **Real Resolve timelines only**: Phase 1 now prohibits cutting standalone rough drafts solely with FFmpeg so users can tweak edits directly in Resolve.
+- **Mandatory timeline FPS read-back check**: Added explicit requirement to read back `timeline.GetSetting("timelineFrameRate")` after `useCustomSettings: "1"` to catch Resolve's `24 fps` default before appending clips.
+- **Steady multi-cam pacing defaults**: Avoid gratuitous zoom pulses, target ~4–10s per shot, and group similar venue/lighting to prevent jarring flashes.
+- **Tightened `SKILL.md` structure**: Reorganized Phases 0–4 cleanly with consistent numbering and zero redundant instructions.
+
 ## [1.0.6] — 2026-12-30
 
 ### Improved
