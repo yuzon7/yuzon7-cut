@@ -1,188 +1,1548 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>yuzon7-cut — DaVinci Resolve AI Video Editing Workflow</title>
-  <meta name="description" content="Cross-platform, AI-assistant-agnostic DaVinci Resolve + FFmpeg Draft-First video editing workflow CLI & skill pack." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="Draft-first DaVinci Resolve + FFmpeg video editing workflow for Claude Code, Antigravity, Cursor, and Codex. Zero npm dependencies, 10-bit Log safe, cross-platform." />
+  <meta property="og:title" content="yuzon7-cut — DaVinci Resolve AI Video Editing Workflow" />
+  <meta property="og:description" content="One command to bootstrap workspace, install AI assistant skills, detect DaVinci Resolve MCP, scan 10-bit Log media, stabilize, master, and run automated QA." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yuzon7-cut-web.web.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0c0b'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='%232563eb' stroke-width='4'/%3E%3Cline x1='15' y1='15' x2='52' y2='52' stroke='%2322d3ee' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+    :root {
+      --bg-page: #0c0c0b;
+      --bg-surface: #141311;
+      --bg-surface-alt: #1c1a17;
+      --bg-header: rgba(12, 12, 11, 0.88);
+      --border-subtle: rgba(245, 158, 11, 0.18);
+      --border-accent: rgba(245, 158, 11, 0.55);
+      --border-cyan: rgba(56, 189, 248, 0.35);
+      --text-primary: #fafaf9;
+      --text-secondary: #a8a29e;
+      --text-muted: #78716c;
+      --accent: #f59e0b;
+      --accent-strong: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.12);
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --code-bg: #070706;
+      --code-comment: #78716c;
+      --code-cmd: #fef3c7;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .terminal-grid {
+      background-image:
+        radial-gradient(ellipse 68% 46% at 50% -8%, rgba(245, 158, 11, 0.16), transparent 68%),
+        radial-gradient(ellipse 40% 35% at 82% 22%, rgba(56, 189, 248, 0.12), transparent 65%),
+        linear-gradient(to right, rgba(245, 158, 11, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 158, 11, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .surface-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .surface-alt {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .code-shell {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .anchor-section {
+      scroll-margin-top: 92px;
+    }
+
+    .accent-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-accent);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-strong);
+      color: #0c0c0b;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent);
+    }
+
+    .btn-ghost {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-accent);
+      color: var(--accent);
+    }
+
+    .lang-select {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .lang-select:hover,
+    .lang-select:focus {
+      border-color: var(--border-accent);
+      outline: none;
+    }
+
+    .term-tab[aria-selected="true"],
+    .agent-tab[aria-selected="true"] {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-accent);
+    }
+
+    /* Scroll progress glow bar */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--accent), var(--cyan), var(--emerald));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      transition: width 0.08s linear;
+    }
+
+    /* Ambient floating glows */
+    .terminal-grid {
+      position: relative;
+      overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      opacity: 0.35;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .ambient-orb.orb-a {
+      width: 340px;
+      height: 340px;
+      top: -120px;
+      left: 12%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.55), transparent 70%);
+    }
+    .ambient-orb.orb-b {
+      width: 300px;
+      height: 300px;
+      top: -40px;
+      right: 8%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 70%);
+      animation-delay: -6s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(28px, 20px, 0) scale(1.08); }
+    }
+
+    /* Live pulsing npm badge dot */
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--emerald);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulseLive 2s infinite;
+    }
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    /* Terminal cursor blink */
+    .term-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.05em;
+      vertical-align: -0.15em;
+      margin-left: 4px;
+      background: var(--accent);
+      animation: blinkCursor 1.05s steps(1) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Spotlight glow hover on cards */
+    .surface-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .surface-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 158, 11, 0.12), rgba(56, 189, 248, 0.06) 40%, transparent 70%);
+    }
+    .surface-card:hover::before {
+      opacity: 1;
+    }
+    .surface-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Smooth tab panel fade */
+    .tab-fade {
+      animation: tabFadeIn 0.22s ease;
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-orb, .live-dot, .term-cursor, .tab-fade { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
 </head>
-<body>
-  <header>
-    <div class="container nav">
-      <div class="brand">
-        <span class="dot"></span>
-        <span>yuzon7-cut</span>
-      </div>
-      <nav class="nav-links">
-        <a href="#workflow">Workflow</a>
-        <a href="#commands">Commands</a>
-        <a href="#compatibility">Resolve Matrix</a>
+<body class="min-h-screen antialiased selection:bg-amber-500/30">
+  <div id="scrollProgress"></div>
+  <div id="top"></div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md border-b" style="background-color: var(--bg-header); border-color: var(--border-subtle);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <img src="./logo.gif" alt="yuzon7-cut official animated blue blade logo" class="w-9 h-9 rounded-lg object-cover border" style="border-color: var(--border-cyan);" />
+        <div class="flex items-baseline gap-2">
+          <span class="font-mono-code font-bold text-base tracking-tight text-stone-100 group-hover:text-amber-400 transition-colors">yuzon7-cut</span>
+          <span class="hidden lg:inline font-mono-code text-[11px]" style="color: var(--text-muted);">// resolve-cli</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-5 text-sm font-mono-code" style="color: var(--text-secondary);">
+        <a href="#workflow" data-i18n="nav_workflow" class="hover:text-amber-400 transition-colors">workflow</a>
+        <a href="#terminal-demo" data-i18n="nav_output" class="hover:text-amber-400 transition-colors">live_output</a>
+        <a href="#commands" data-i18n="nav_commands" class="hover:text-amber-400 transition-colors">commands</a>
+        <a href="#assistants" data-i18n="nav_assistants" class="hover:text-amber-400 transition-colors">assistants</a>
+        <a href="#compatibility" data-i18n="nav_matrix" class="hover:text-amber-400 transition-colors">matrix</a>
       </nav>
+
+      <div class="flex items-center gap-2">
+        <select id="langSelect" aria-label="Language" class="lang-select rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+        </select>
+        <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono-code font-medium btn-ghost">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" class="md:hidden p-2 rounded-lg btn-ghost cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNav" class="hidden md:hidden border-t px-4 py-3 space-y-2 text-sm font-mono-code" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-secondary);">
+      <a href="#workflow" data-i18n="nav_workflow" class="block py-1.5 hover:text-amber-400">workflow</a>
+      <a href="#terminal-demo" data-i18n="nav_output" class="block py-1.5 hover:text-amber-400">live_output</a>
+      <a href="#commands" data-i18n="nav_commands" class="block py-1.5 hover:text-amber-400">commands</a>
+      <a href="#assistants" data-i18n="nav_assistants" class="block py-1.5 hover:text-amber-400">assistants</a>
+      <a href="#compatibility" data-i18n="nav_matrix" class="block py-1.5 hover:text-amber-400">matrix</a>
+      <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="block py-1.5 text-amber-400">GitHub Repo</a>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="badge">
-        <strong>v1.0.0</strong>
-        <span>Cross-Platform • Zero-Dependency CLI • MIT</span>
-      </div>
-      <h1>
-        <span class="gradient-text">Draft-First Video Editing</span><br />
-        for Every AI Assistant
-      </h1>
-      <p class="subtitle">
-        One command initializes your workspace, installs skills for Claude Code &amp; Antigravity,
-        auto-detects DaVinci Resolve MCP status, scans camera color profiles, stabilizes with pure-2D EIS,
-        and masters high-bitrate 4K video with automated QA verification.
-      </p>
+  <main>
+    <!-- Hero Section -->
+    <section class="terminal-grid pt-14 pb-16 sm:pt-20 sm:pb-24">
+      <div class="ambient-orb orb-a"></div>
+      <div class="ambient-orb orb-b"></div>
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+          <span class="accent-pill inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold px-2.5 py-1 rounded"><span class="live-dot"></span><span id="versionBadge">v1.0.0</span><span>LIVE</span></span>
+          <span data-i18n="hero_meta" class="font-mono-code text-xs px-2.5 py-1 rounded surface-alt" style="color: var(--text-secondary);">Cross-Platform &bull; Zero npm Dependencies &bull; MIT</span>
+        </div>
 
-      <div class="cli-box">
-        <code id="hero-cmd">npx github:yuzon7/yuzon7-cut</code>
-        <button class="copy-btn" data-copy="hero-cmd">Copy</button>
-      </div>
-      <p class="cli-note">
-        Or scan footage directly: <code>npx github:yuzon7/yuzon7-cut --source /path/to/footage</code>
-      </p>
-    </section>
+        <h1 data-i18n="hero_title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+          Draft-First Video Editing for Every AI Assistant
+        </h1>
 
-    <section class="section">
-      <h2 class="section-title">Built for Quality &amp; Safety</h2>
-      <p class="section-desc">Standardized, commercial-grade defaults designed around real camera pipelines.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>Zero-Arg Bootstrap &amp; MCP Check</h3>
-          <p>Detects Python, FFmpeg/FFprobe, GPU encoders, DaVinci Resolve API paths, and active MCP server configs in one shot.</p>
-        </div>
-        <div class="card">
-          <h3>Strictly Read-Only Sources</h3>
-          <p>Camera footage folders are never modified, moved, or deleted. No rough cuts are removed without explicit confirmation.</p>
-        </div>
-        <div class="card">
-          <h3>10-bit Log Safe Pipeline</h3>
-          <p>Classifies Rec.709, Canon Log 3, Sony S-Log3 &amp; Apple Log with rotation and VFR risk checks. Two-node CDL + CST/LUT restoration.</p>
-        </div>
-      </div>
-    </section>
+        <p data-i18n="hero_desc" class="text-base sm:text-lg leading-relaxed mb-8 max-w-2xl mx-auto" style="color: var(--text-secondary);">
+          One command bootstraps your workspace, installs agent skills for Claude Code, Antigravity, Cursor, and Codex, detects DaVinci Resolve MCP or Scripting API status, scans 10-bit Log footage read-only, runs optional 2D stabilization, and delivers QA-verified 4K masters.
+        </p>
 
-    <section id="workflow" class="section">
-      <h2 class="section-title">5-Phase Editing Pipeline</h2>
-      <p class="section-desc">Fast iteration first, heavy 4K processing only after your review.</p>
-      <div class="pipeline">
-        <div class="phase">
-          <span class="phase-num">PHASE 0</span>
-          <h4>Scan &amp; Classify</h4>
-          <p>Read-only ffprobe scan detecting Log vs Rec.709, rotation metadata, and VFR risks.</p>
+        <!-- Primary Install Command -->
+        <div class="code-shell rounded-xl p-3.5 sm:p-4 max-w-xl mx-auto mb-4 text-left">
+          <div class="flex items-center justify-between gap-3">
+            <div class="overflow-x-auto">
+              <code class="font-mono-code text-sm sm:text-base whitespace-nowrap" style="color: var(--code-cmd);">
+                <span style="color: var(--emerald);">$</span> npx yuzon7-cut<span class="term-cursor"></span>
+              </code>
+            </div>
+            <button type="button" data-copy="npx yuzon7-cut" data-i18n="btn_copy" class="copy-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-mono-code btn-primary cursor-pointer">
+              Copy
+            </button>
+          </div>
         </div>
-        <div class="phase">
-          <span class="phase-num">PHASE 1</span>
-          <h4>Draft-First Review</h4>
-          <p>Fast lightweight 1080p rough cuts exported to date-organized draft folders for approval.</p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm mb-8" style="color: var(--text-secondary);">
+          <span data-i18n="hero_direct_scan" class="font-mono-code" style="color: var(--text-muted);">// direct scan:</span>
+          <code class="font-mono-code px-2 py-1 rounded surface-alt text-xs text-amber-200">npx yuzon7-cut scan --source ./footage</code>
+          <button type="button" data-copy="npx yuzon7-cut scan --source ./footage" data-i18n="btn_copy_lower" class="copy-btn font-mono-code underline text-xs cursor-pointer" style="color: var(--accent);">copy</button>
         </div>
-        <div class="phase">
-          <span class="phase-num">PHASE 2</span>
-          <h4>2D EIS (Optional)</h4>
-          <p>Background-tracked pure-2D stabilization outputting 10-bit DNxHR HQX or ProRes 422 HQ.</p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
+          <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-mono-code btn-primary">
+            <span data-i18n="cta_github">View on GitHub</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </a>
+          <a href="https://www.npmjs.com/package/yuzon7-cut" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-mono-code font-medium btn-ghost">
+            <span data-i18n="cta_npm">npm Package</span>
+          </a>
+          <a href="#terminal-demo" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-mono-code font-medium btn-ghost">
+            <span data-i18n="cta_output">Inspect Live Output</span>
+          </a>
         </div>
-        <div class="phase">
-          <span class="phase-num">PHASE 3</span>
-          <h4>Grade &amp; Master</h4>
-          <p>Node 1 exposure/WB + Node 2 CST/LUT, gentle denoise/clarity, and hardware-accelerated encoding.</p>
-        </div>
-        <div class="phase">
-          <span class="phase-num">PHASE 4</span>
-          <h4>Automated QA</h4>
-          <p>Verifies resolution, FPS, color tags, AAC 48kHz audio, A/V sync (&lt; 0.05s), and leftover files.</p>
+
+        <!-- Compact Telemetry Strip -->
+        <div class="max-w-lg mx-auto grid grid-cols-3 gap-3 surface-card rounded-xl py-3 px-4 font-mono-code text-xs">
+          <div>
+            <div data-i18n="stat_pipeline_label" class="text-[10px]" style="color: var(--text-muted);">PIPELINE</div>
+            <div class="font-semibold text-amber-400">10-BIT LOG</div>
+          </div>
+          <div class="border-x" style="border-color: var(--border-subtle);">
+            <div data-i18n="stat_control_label" class="text-[10px]" style="color: var(--text-muted);">CONTROL</div>
+            <div class="font-semibold text-sky-400">MCP + CLI</div>
+          </div>
+          <div>
+            <div data-i18n="stat_qa_label" class="text-[10px]" style="color: var(--text-muted);">QA SYNC</div>
+            <div class="font-semibold text-emerald-400">&lt; 0.05s</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="commands" class="section">
-      <h2 class="section-title">CLI Commands</h2>
-      <p class="section-desc">Works natively across Windows, macOS, and Linux with Python 3.10+ and FFmpeg.</p>
-      <pre class="code-panel"><code># 1. Auto-bootstrap workspace, install skills &amp; check Resolve MCP status
-npx github:yuzon7/yuzon7-cut
+    <!-- Quality & Safety Pillars -->
+    <section class="py-14 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[01] CORE GUARANTEES</div>
+          <h2 data-i18n="sec1_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Built for Quality &amp; Safety</h2>
+          <p data-i18n="sec1_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">Guardrails engineered from real 4K60 multi-camera shoots so AI assistants never corrupt originals or waste GPU cycles.</p>
+        </div>
 
-# 2. Check environment, FFmpeg version, hardware encoders &amp; MCP
-npx github:yuzon7/yuzon7-cut doctor
+        <div class="grid md:grid-cols-3 gap-5">
+          <article class="surface-card rounded-xl p-6">
+            <div class="font-mono-code text-xs font-semibold mb-3" style="color: var(--emerald);">01 // BOOTSTRAP &amp; PROBE</div>
+            <h3 data-i18n="card1_title" class="text-lg font-bold mb-2">Zero-Arg Bootstrap &amp; MCP Check</h3>
+            <p data-i18n="card1_desc" class="text-sm leading-relaxed" style="color: var(--text-secondary);">Detects Python 3.10+, FFmpeg/FFprobe, verified hardware encoders via 1-frame live probing, DaVinci Resolve API paths, and active MCP server configs.</p>
+          </article>
 
-# 3. Read-only media scan with rotation, VFR &amp; color profile detection
-npx github:yuzon7/yuzon7-cut scan --source ./footage --markdown ./checklist.md
+          <article class="surface-card rounded-xl p-6">
+            <div class="font-mono-code text-xs font-semibold mb-3" style="color: var(--accent);">02 // NON-DESTRUCTIVE</div>
+            <h3 data-i18n="card2_title" class="text-lg font-bold mb-2">Strictly Read-Only Sources</h3>
+            <p data-i18n="card2_desc" class="text-sm leading-relaxed" style="color: var(--text-secondary);">Camera source directories are never modified, moved, or deleted. Rough cuts and intermediates are never removed without explicit confirmation.</p>
+          </article>
 
-# 4. Optional pure-2D EIS stabilizer (10-bit DNxHR HQX default)
-npx github:yuzon7/yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing
-
-# 5. Gentle denoise, subtle luma clarity &amp; hardware-accelerated master encode
-npx github:yuzon7/yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing
-
-# 6. Automated QA verification report
-npx github:yuzon7/yuzon7-cut verify --target ./Exports/Masters --report verify.md</code></pre>
+          <article class="surface-card rounded-xl p-6">
+            <div class="font-mono-code text-xs font-semibold mb-3" style="color: var(--cyan);">03 // COLOR SCIENCE</div>
+            <h3 data-i18n="card3_title" class="text-lg font-bold mb-2">10-bit Log &amp; HLG Safe Pipeline</h3>
+            <p data-i18n="card3_desc" class="text-sm leading-relaxed" style="color: var(--text-secondary);">Classifies Rec.709, Canon Log 3, Sony S-Log3, Apple Log, and HLG while checking rotation metadata and VFR drift. Enforces two-node CDL + CST/LUT restoration.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section id="compatibility" class="section">
-      <h2 class="section-title">DaVinci Resolve Free vs. Studio</h2>
-      <p class="section-desc">Clear expectations before running automated pipelines.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Capability</th>
-              <th>Resolve Free</th>
-              <th>Resolve Studio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>External Python Scripting API</td>
-              <td>Limited / Disabled in some builds</td>
-              <td>Full support</td>
-            </tr>
-            <tr>
-              <td>10-bit 4:2:2 H.264 / HEVC Decode</td>
-              <td>Transcode to DNxHR HQX / ProRes first</td>
-              <td>Full GPU support</td>
-            </tr>
-            <tr>
-              <td>4K 60fps Timeline &amp; Export</td>
-              <td>Up to 3840×2160 60fps</td>
-              <td>Unlimited (4K / 8K / 120fps)</td>
-            </tr>
-            <tr>
-              <td>GPU Noise Reduction</td>
-              <td>Use <code>master</code> FFmpeg filter</td>
-              <td>Native GPU NR + FFmpeg option</td>
-            </tr>
-            <tr>
-              <td>Color Space Transform (CST) OFX</td>
-              <td>Available</td>
-              <td>Available</td>
-            </tr>
-          </tbody>
-        </table>
+    <!-- 5-Phase Editing Pipeline -->
+    <section id="workflow" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-10">
+          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[02] ARCHITECTURE</div>
+          <h2 data-i18n="sec2_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">5-Phase Editing Pipeline</h2>
+          <p data-i18n="sec2_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">DaVinci Resolve MCP (or Python Scripting API fallback) handles timeline &amp; grading; cross-platform Python CLI handles scan, stabilization, mastering, and QA.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <article class="surface-card rounded-xl p-5 flex flex-col">
+            <span class="font-mono-code text-xs font-semibold mb-2" style="color: var(--accent);">PHASE 0</span>
+            <h3 data-i18n="p0_title" class="text-base font-bold mb-2">Scan &amp; Classify</h3>
+            <p data-i18n="p0_desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Read-only ffprobe scan detects Log, Rec.709, HLG, rotation tags, and VFR risk into JSON + Markdown checklists.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5 flex flex-col">
+            <span class="font-mono-code text-xs font-semibold mb-2" style="color: var(--accent);">PHASE 1</span>
+            <h3 data-i18n="p1_title" class="text-base font-bold mb-2">Draft-First Review</h3>
+            <p data-i18n="p1_desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Assembles lightweight 1080p rough cuts into dated draft folders with Resolve 21.2.1 Quick Export crash protection.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5 flex flex-col">
+            <span class="font-mono-code text-xs font-semibold mb-2" style="color: var(--cyan);">PHASE 2</span>
+            <h3 data-i18n="p2_title" class="text-base font-bold mb-2">2D EIS (Optional)</h3>
+            <p data-i18n="p2_desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Background-masked pure 2D stabilization outputting 10-bit DNxHR HQX or ProRes 422 HQ intermediates with --skip-existing.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5 flex flex-col">
+            <span class="font-mono-code text-xs font-semibold mb-2" style="color: var(--accent);">PHASE 3</span>
+            <h3 data-i18n="p3_title" class="text-base font-bold mb-2">Grade &amp; Master</h3>
+            <p data-i18n="p3_desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Node 1 exposure/WB + Node 2 CST/LUT, gentle denoise/clarity, and auto-probed NVENC / VideoToolbox / AMF / QSV mastering.</p>
+          </article>
+
+          <article class="surface-card rounded-xl p-5 flex flex-col">
+            <span class="font-mono-code text-xs font-semibold mb-2" style="color: var(--emerald);">PHASE 4</span>
+            <h3 data-i18n="p4_title" class="text-base font-bold mb-2">Automated QA</h3>
+            <p data-i18n="p4_desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);">Verifies resolution, FPS, bt709 + tv range, AAC 48kHz stereo, A/V sync (&lt; 0.05s), and leftover temp files.</p>
+          </article>
+        </div>
+        <!-- Technical Spec Strip -->
+        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono-code">
+          <div class="surface-alt rounded-xl p-4">
+            <div class="text-[10px] mb-1" style="color: var(--text-muted);">ENCODER PRIORITY</div>
+            <div class="text-stone-100 leading-relaxed">NVENC p7 &rarr; VideoToolbox &rarr; AMF &rarr; QSV &rarr; libx264</div>
+          </div>
+          <div class="surface-alt rounded-xl p-4">
+            <div class="text-[10px] mb-1" style="color: var(--text-muted);">TWO-NODE COLOR</div>
+            <div class="text-stone-100 leading-relaxed">Node 1: CDL (Exp/WB)<br />Node 2: CST / Official LUT</div>
+          </div>
+          <div class="surface-alt rounded-xl p-4">
+            <div class="text-[10px] mb-1" style="color: var(--text-muted);">10-BIT INTERMEDIATES</div>
+            <div class="text-stone-100 leading-relaxed">DNxHR HQX 10-bit<br />ProRes 422 HQ 10-bit</div>
+          </div>
+          <div class="surface-alt rounded-xl p-4">
+            <div class="text-[10px] mb-1" style="color: var(--text-muted);">MASTER QA SPEC</div>
+            <div class="text-emerald-400 leading-relaxed">H.264 High &bull; bt709 (tv)<br />AAC 48kHz &bull; &lt; 0.05s sync</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Terminal Output Preview -->
+    <section id="terminal-demo" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[03] TELEMETRY</div>
+            <h2 data-i18n="sec3_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Interactive CLI Output Preview</h2>
+            <p data-i18n="sec3_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">Switch subcommands to inspect exact diagnostics, scan flags, encoding logs, and QA verification reports.</p>
+          </div>
+          <div role="tablist" aria-label="CLI output tabs" class="flex flex-wrap gap-2">
+            <button type="button" role="tab" aria-selected="true" data-term-tab="doctor" class="term-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-medium cursor-pointer" style="border-color: var(--border-subtle);">doctor</button>
+            <button type="button" role="tab" aria-selected="false" data-term-tab="scan" class="term-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-medium cursor-pointer" style="border-color: var(--border-subtle);">scan</button>
+            <button type="button" role="tab" aria-selected="false" data-term-tab="master" class="term-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-medium cursor-pointer" style="border-color: var(--border-subtle);">master</button>
+            <button type="button" role="tab" aria-selected="false" data-term-tab="verify" class="term-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-medium cursor-pointer" style="border-color: var(--border-subtle);">verify</button>
+          </div>
+        </div>
+
+        <div class="code-shell rounded-xl overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b text-xs font-mono-code" style="border-color: var(--border-subtle); color: var(--code-comment);">
+            <span id="termTitle">npx yuzon7-cut doctor</span>
+            <button type="button" id="copyTermCmdBtn" data-copy="npx yuzon7-cut doctor" data-i18n="btn_copy_cmd" class="copy-btn px-2.5 py-1 rounded border text-xs font-medium cursor-pointer hover:text-amber-400" style="border-color: var(--border-subtle); color: var(--code-cmd);">Copy Command</button>
+          </div>
+          <pre id="termOutput" class="p-4 sm:p-5 text-xs sm:text-sm font-mono-code overflow-x-auto leading-relaxed" style="color: var(--code-cmd);"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI Commands Section -->
+    <section id="commands" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[04] REFERENCE</div>
+          <h2 data-i18n="sec4_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">CLI Commands</h2>
+          <p data-i18n="sec4_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">Zero npm dependencies on the Node wrapper. Requires system Python 3.10+ and FFmpeg / FFprobe (plus opencv-python-headless &amp; numpy only for optional 2D stabilization).</p>
+        </div>
+
+        <div id="commandsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- AI Assistant Setup Tabs -->
+    <section id="assistants" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[05] ECOSYSTEM</div>
+            <h2 data-i18n="sec5_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">AI Assistant Integration</h2>
+            <p data-i18n="sec5_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">Standard AGENTS.md and SKILL.md structure with automatic MCP-to-Scripting fallback.</p>
+          </div>
+          <div role="tablist" aria-label="AI Assistant setup tabs" class="flex flex-wrap gap-2">
+            <button type="button" role="tab" aria-selected="true" data-agent-tab="claude" class="agent-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-semibold cursor-pointer" style="border-color: var(--border-subtle);">Claude Code</button>
+            <button type="button" role="tab" aria-selected="false" data-agent-tab="antigravity" class="agent-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-semibold cursor-pointer" style="border-color: var(--border-subtle);">Antigravity</button>
+            <button type="button" role="tab" aria-selected="false" data-agent-tab="cursor" class="agent-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-semibold cursor-pointer" style="border-color: var(--border-subtle);">Cursor</button>
+            <button type="button" role="tab" aria-selected="false" data-agent-tab="codex" class="agent-tab px-3 py-1.5 rounded-lg border text-xs font-mono-code font-semibold cursor-pointer" style="border-color: var(--border-subtle);">Codex</button>
+          </div>
+        </div>
+
+        <div id="agentPanel" class="surface-card rounded-xl p-6"></div>
+      </div>
+    </section>
+
+    <!-- DaVinci Resolve Compatibility Matrix -->
+    <section id="compatibility" class="anchor-section py-16 border-t" style="border-color: var(--border-subtle);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="font-mono-code text-xs uppercase tracking-widest mb-2" style="color: var(--accent);">[06] COMPATIBILITY</div>
+          <h2 data-i18n="sec6_title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">DaVinci Resolve Free vs. Studio</h2>
+          <p data-i18n="sec6_sub" class="text-sm sm:text-base" style="color: var(--text-secondary);">Clear breakdown of what runs on Resolve Free and where Studio unlocks hardware decoding and GPU noise reduction.</p>
+        </div>
+
+        <div class="surface-card rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b font-mono-code text-xs uppercase" style="background-color: var(--bg-surface-alt); border-color: var(--border-subtle);">
+                  <th data-i18n="tbl_cap" class="py-3.5 px-5 font-semibold">Capability</th>
+                  <th data-i18n="tbl_free" class="py-3.5 px-5 font-semibold">Resolve Free</th>
+                  <th data-i18n="tbl_studio" class="py-3.5 px-5 font-semibold" style="color: var(--accent);">Resolve Studio</th>
+                </tr>
+              </thead>
+              <tbody id="matrixBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="container">
-    <span>yuzon7-cut • MIT License</span>
-    <span>Compatible with Claude Code, Antigravity, Cursor &amp; Codex</span>
+  <!-- Footer -->
+  <footer class="border-t py-10 sm:py-12" style="border-color: var(--border-subtle); background-color: var(--bg-surface);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-sm" style="color: var(--text-secondary);">
+      <div class="flex items-center gap-3">
+        <img src="./logo.gif" alt="yuzon7-cut animated blue blade logo" class="w-7 h-7 rounded-md object-cover border" style="border-color: var(--border-cyan);" />
+        <span class="font-mono-code text-xs sm:text-sm"><strong class="text-stone-100">yuzon7-cut</strong> &bull; MIT License</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 font-mono-code text-xs sm:text-sm">
+        <a href="https://www.npmjs.com/package/yuzon7-cut" target="_blank" rel="noopener noreferrer" data-i18n="foot_npm" class="text-amber-400 hover:text-amber-300 transition-colors">npm Package</a>
+        <a href="https://github.com/yuzon7/yuzon7-cut" target="_blank" rel="noopener noreferrer" data-i18n="foot_github" class="text-stone-100 hover:text-amber-400 transition-colors">GitHub Repo</a>
+        <a href="https://github.com/yuzon7/yuzon7-cut/releases" target="_blank" rel="noopener noreferrer" data-i18n="foot_releases" class="hover:text-amber-400 transition-colors">Releases</a>
+        <a href="https://github.com/yuzon7/yuzon7-cut/issues" target="_blank" rel="noopener noreferrer" data-i18n="foot_issues" class="hover:text-amber-400 transition-colors">Issues</a>
+        <a href="https://github.com/yuzon7/yuzon7-cut/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition-colors">MIT License</a>
+      </div>
+    </div>
   </footer>
 
+  <!-- Toast Notification -->
+  <div id="copyToast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-xs font-mono-code shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 btn-primary z-50">
+    Copied to clipboard
+  </div>
+
   <script>
-    document.querySelectorAll(".copy-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const target = document.getElementById(btn.dataset.copy);
-        if (!target) return;
-        await navigator.clipboard.writeText(target.textContent.trim());
-        const old = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => (btn.textContent = old), 1500);
+    const I18N = {
+      "en": {
+        page_title: "yuzon7-cut — DaVinci Resolve AI Video Editing Workflow",
+        nav_workflow: "workflow",
+        nav_output: "live_output",
+        nav_commands: "commands",
+        nav_assistants: "assistants",
+        nav_matrix: "matrix",
+        hero_meta: "Cross-Platform • Zero npm Dependencies • MIT",
+        hero_title: "Draft-First Video Editing for Every AI Assistant",
+        hero_desc: "One command bootstraps your workspace, installs agent skills for Claude Code, Antigravity, Cursor, and Codex, detects DaVinci Resolve MCP or Scripting API status, scans 10-bit Log footage read-only, runs optional 2D stabilization, and delivers QA-verified 4K masters.",
+        hero_direct_scan: "// direct scan:",
+        btn_copy: "Copy",
+        btn_copy_lower: "copy",
+        btn_copy_cmd: "Copy Command",
+        btn_copied: "Copied!",
+        toast_copied: "Copied command to clipboard",
+        cta_github: "View on GitHub",
+        cta_npm: "npm Package",
+        cta_output: "Inspect Live Output",
+        stat_pipeline_label: "PIPELINE",
+        stat_control_label: "CONTROL",
+        stat_qa_label: "QA SYNC",
+        sec1_title: "Built for Quality & Safety",
+        sec1_sub: "Guardrails engineered from real 4K60 multi-camera shoots so AI assistants never corrupt originals or waste GPU cycles.",
+        card1_title: "Zero-Arg Bootstrap & MCP Check",
+        card1_desc: "Detects Python 3.10+, FFmpeg/FFprobe, verified hardware encoders via 1-frame live probing, DaVinci Resolve API paths, and active MCP server configs.",
+        card2_title: "Strictly Read-Only Sources",
+        card2_desc: "Camera source directories are never modified, moved, or deleted. Rough cuts and intermediates are never removed without explicit confirmation.",
+        card3_title: "10-bit Log & HLG Safe Pipeline",
+        card3_desc: "Classifies Rec.709, Canon Log 3, Sony S-Log3, Apple Log, and HLG while checking rotation metadata and VFR drift. Enforces two-node CDL + CST/LUT restoration.",
+        sec2_title: "5-Phase Editing Pipeline",
+        sec2_sub: "DaVinci Resolve MCP (or Python Scripting API fallback) handles timeline & grading; cross-platform Python CLI handles scan, stabilization, mastering, and QA.",
+        p0_title: "Scan & Classify",
+        p0_desc: "Read-only ffprobe scan detects Log, Rec.709, HLG, rotation tags, and VFR risk into JSON + Markdown checklists.",
+        p1_title: "Draft-First Review",
+        p1_desc: "Assembles lightweight 1080p rough cuts into dated draft folders with Resolve 21.2.1 Quick Export crash protection.",
+        p2_title: "2D EIS (Optional)",
+        p2_desc: "Background-masked pure 2D stabilization outputting 10-bit DNxHR HQX or ProRes 422 HQ intermediates with --skip-existing.",
+        p3_title: "Grade & Master",
+        p3_desc: "Node 1 exposure/WB + Node 2 CST/LUT, gentle denoise/clarity, and auto-probed NVENC / VideoToolbox / AMF / QSV mastering.",
+        p4_title: "Automated QA",
+        p4_desc: "Verifies resolution, FPS, bt709 + tv range, AAC 48kHz stereo, A/V sync (< 0.05s), and leftover temp files.",
+        sec3_title: "Interactive CLI Output Preview",
+        sec3_sub: "Switch subcommands to inspect exact diagnostics, scan flags, encoding logs, and QA verification reports.",
+        sec4_title: "CLI Commands",
+        sec4_sub: "Zero npm dependencies on the Node wrapper. Requires system Python 3.10+ and FFmpeg / FFprobe (plus opencv-python-headless & numpy only for optional 2D stabilization).",
+        sec5_title: "AI Assistant Integration",
+        sec5_sub: "Standard AGENTS.md and SKILL.md structure with automatic MCP-to-Scripting fallback.",
+        sec6_title: "DaVinci Resolve Free vs. Studio",
+        sec6_sub: "Clear breakdown of what runs on Resolve Free and where Studio unlocks hardware decoding and GPU noise reduction.",
+        tbl_cap: "Capability",
+        tbl_free: "Resolve Free",
+        tbl_studio: "Resolve Studio",
+        foot_npm: "npm Package",
+        foot_github: "GitHub Repo",
+        foot_releases: "Releases",
+        foot_issues: "Issues",
+        cmd_comments: [
+          "# 1. Bootstrap workspace, install skills & check Resolve MCP status",
+          "# 2. Run environment diagnostics (Python, FFmpeg, 1-frame GPU probe, Resolve API)",
+          "# 3. Read-only media scan with color profile, rotation & VFR detection",
+          "# 4. Optional pure 2D EIS stabilization (defaults to 10-bit DNxHR HQX)",
+          "# 5. Gentle denoise, luma clarity & hardware-accelerated 4K master encode",
+          "# 6. Automated Phase 4 QA verification (specs, color range, A/V sync < 0.05s)"
+        ],
+        agents: {
+          claude: { title: "Claude Code Setup", desc: "Installs directly into your global or project skills folder. Claude Code automatically loads SKILL.md whenever you reference DaVinci Resolve or footage folders.", note: "Skill path: ~/.claude/skills/resolve-video-workflow (or project .claude/skills/)." },
+          antigravity: { title: "Antigravity Setup", desc: "Zero-config bootstrap syncs the cross-platform skill and runs doctor checks for DaVinci Resolve MCP and verified hardware encoders.", note: "Skill path: ~/.gemini/config/skills/resolve-video-workflow." },
+          cursor: { title: "Cursor Setup", desc: "Clone or initialize inside your editing workspace. Cursor automatically reads AGENTS.md at the repository root and follows the 5-phase pipeline.", note: "Reference skills/resolve-video-workflow/SKILL.md in .cursor/rules if integrating into an existing repo." },
+          codex: { title: "Codex CLI Setup", desc: "Codex discovers AGENTS.md automatically at project root and invokes local Python CLI scripts with --dry-run and --skip-existing guardrails.", note: "Works standalone even without DaVinci Resolve MCP by falling back to Resolve Python Scripting API." }
+        },
+        matrix: [
+          ["External Python Scripting API", "Limited / Disabled in some builds", "Full support"],
+          ["10-bit 4:2:2 H.264 / HEVC Decode", "Transcode to DNxHR HQX / ProRes first", "Full GPU support"],
+          ["4K 60fps Timeline & Export", "Up to 3840x2160 60fps", "Unlimited (4K / 8K / 120fps)"],
+          ["GPU Noise Reduction", "Use master FFmpeg filter", "Native GPU NR + FFmpeg option"],
+          ["Color Space Transform (CST) OFX", "Available", "Available"]
+        ]
+      },
+      "zh-TW": {
+        page_title: "yuzon7-cut — DaVinci Resolve AI 剪輯工作流",
+        nav_workflow: "剪輯流程",
+        nav_output: "實測輸出",
+        nav_commands: "CLI 指令",
+        nav_assistants: "AI 助理",
+        nav_matrix: "版本支援",
+        hero_meta: "跨平台 • Node 端零相依 • MIT 開源",
+        hero_title: "全 AI 助理通用的達芬奇 Draft-First 剪輯工作流",
+        hero_desc: "一行指令自動初始化工作區、安裝 Claude Code / Antigravity / Cursor / Codex 通用技能、偵測 DaVinci Resolve MCP 與 Scripting API 狀態，完成唯讀 10-bit Log 掃描、可選純 2D 防抖與自動化 QA 驗收的 4K 母帶輸出。",
+        hero_direct_scan: "// 直接掃描素材：",
+        btn_copy: "複製",
+        btn_copy_lower: "複製",
+        btn_copy_cmd: "複製指令",
+        btn_copied: "已複製",
+        toast_copied: "已複製指令到剪貼簿",
+        cta_github: "前往 GitHub",
+        cta_npm: "npm 套件頁",
+        cta_output: "查看終端機輸出",
+        stat_pipeline_label: "色彩管線",
+        stat_control_label: "控制架構",
+        stat_qa_label: "音畫同步",
+        sec1_title: "專為畫質與素材安全打造",
+        sec1_sub: "從大量 4K60 多機實戰累積的防呆機制，確保 AI 助理絕不誤改原始檔，也不浪費顯卡算力。",
+        card1_title: "零參數初始化與 MCP 健檢",
+        card1_desc: "一次偵測 Python 3.10+、FFmpeg/FFprobe、1 幀實測驗證可用 GPU 編碼器、DaVinci Resolve API 路徑與啟用中的 MCP 伺服器。",
+        card2_title: "原始素材嚴格唯讀",
+        card2_desc: "絕不修改、移動或刪除外部相機素材資料夾；初剪與中繼檔在獲得你明確同意前絕不自動刪除。",
+        card3_title: "10-bit Log 與 HLG 安全管線",
+        card3_desc: "自動辨識 Rec.709、Canon Log 3、Sony S-Log3、Apple Log 與 HLG，同步檢查旋轉標籤與 VFR 變動影格風險，採兩節點 CDL + CST/LUT 還原。",
+        sec2_title: "五階段剪輯標準管線",
+        sec2_sub: "DaVinci Resolve MCP（或 Python Scripting API 降級方案）負責時間軸與調色；跨平台 Python CLI 負責掃描、防抖、母帶編碼與驗收。",
+        p0_title: "唯讀掃描與分類",
+        p0_desc: "透過 ffprobe 唯讀偵測 Log、Rec.709、HLG、旋轉標記與 VFR 風險，自動產出 JSON 與 Markdown 清單。",
+        p1_title: "初剪優先審片",
+        p1_desc: "先快速輸出輕量 1080p 初剪到日期資料夾審片，內建 Resolve 21.2.1 Quick Export 防閃退保護。",
+        p2_title: "純 2D 防抖（可選）",
+        p2_desc: "背景遮罩純 2D EIS 防抖，預設輸出 10-bit DNxHR HQX 或 ProRes 422 HQ 中繼檔並支援 --skip-existing 斷點續傳。",
+        p3_title: "調色與母帶編碼",
+        p3_desc: "Node 1 調曝光白平衡 + Node 2 套 CST/LUT，搭配溫和高 ISO 降噪與自動探測 NVENC / VideoToolbox / AMF / QSV 編碼。",
+        p4_title: "自動化 QA 驗收",
+        p4_desc: "批次驗證解析度、FPS、bt709 + tv 色階、AAC 48kHz 雙聲道、音畫同步誤差 (< 0.05s) 與殘留暫存檔。",
+        sec3_title: "互動式 CLI 輸出預覽",
+        sec3_sub: "切換不同子指令，直接預覽環境診斷、素材掃描標記、母帶編碼與 QA 驗收報告。",
+        sec4_title: "常用 CLI 指令",
+        sec4_sub: "Node 包裝層零 npm 相依；本機需安裝 Python 3.10+ 與 FFmpeg / FFprobe（僅啟用 2D 防抖時需額外安裝 opencv-python-headless 與 numpy）。",
+        sec5_title: "AI 助理整合方式",
+        sec5_sub: "遵循標準 AGENTS.md 與 SKILL.md 規範，無 MCP 時自動降級至 Resolve Scripting API。",
+        sec6_title: "DaVinci Resolve 免費版 vs. Studio 支援對照",
+        sec6_sub: "快速掌握免費版能直接跑的項目，以及 Studio 版解鎖的硬體解碼與 GPU 降噪能力。",
+        tbl_cap: "功能項目",
+        tbl_free: "Resolve 免費版",
+        tbl_studio: "Resolve Studio 版",
+        foot_npm: "npm 套件",
+        foot_github: "GitHub 原始碼",
+        foot_releases: "版本紀錄",
+        foot_issues: "問題回報",
+        cmd_comments: [
+          "# 1. 自動初始化工作區、安裝 AI 技能並檢查 Resolve MCP 狀態",
+          "# 2. 執行環境健檢（Python、FFmpeg、1 幀 GPU 實測探測、Resolve API）",
+          "# 3. 唯讀掃描素材資料夾（色彩分類、旋轉標記、VFR 風險檢查）",
+          "# 4. 可選純 2D EIS 防抖（預設輸出 10-bit DNxHR HQX 並支援續傳）",
+          "# 5. 溫和降噪、亮度通透感增強與硬體加速 4K 母帶編碼",
+          "# 6. Phase 4 自動化 QA 驗收（規格、色域範圍、音畫同步 < 0.05s）"
+        ],
+        agents: {
+          claude: { title: "Claude Code 設定", desc: "一行指令自動安裝到全域或專案 skills 目錄；提到 DaVinci Resolve 或素材資料夾時會自動載入 SKILL.md。", note: "Skill 路徑：~/.claude/skills/resolve-video-workflow（或專案 .claude/skills/）。" },
+          antigravity: { title: "Antigravity 設定", desc: "零設定自動同步跨平台 Skill，並執行 doctor 檢查 DaVinci Resolve MCP 與實測可用 GPU 編碼器。", note: "Skill 路徑：~/.gemini/config/skills/resolve-video-workflow。" },
+          cursor: { title: "Cursor 設定", desc: "在剪輯工作區初始化或 clone 專案，Cursor 會自動讀取根目錄的 AGENTS.md 並照五階段流程執行。", note: "整合進既有專案時，可在 .cursor/rules 引用 skills/resolve-video-workflow/SKILL.md。" },
+          codex: { title: "Codex CLI 設定", desc: "Codex 會自動偵測根目錄 AGENTS.md，並搭配 --dry-run 與 --skip-existing 防呆執行本機 Python 腳本。", note: "即使未安裝 DaVinci Resolve MCP，也會自動降級使用 Resolve Python Scripting API。" }
+        },
+        matrix: [
+          ["外部 Python Scripting API", "部分版本受限或停用", "完整支援"],
+          ["10-bit 4:2:2 H.264 / HEVC 硬體解碼", "需先轉成 DNxHR HQX / ProRes", "完整 GPU 加速支援"],
+          ["4K 60fps 時間軸與匯出", "最高 3840x2160 60fps", "無上限（4K / 8K / 120fps）"],
+          ["GPU 時域／空域降噪", "改用 master 指令 FFmpeg 降噪", "原生 GPU 降噪 + FFmpeg 雙選"],
+          ["Color Space Transform (CST) OFX", "可用", "可用"]
+        ]
+      },
+      "zh-CN": {
+        page_title: "yuzon7-cut — DaVinci Resolve AI 视频剪辑工作流",
+        nav_workflow: "剪辑流程",
+        nav_output: "输出预览",
+        nav_commands: "CLI 命令",
+        nav_assistants: "AI 助手",
+        nav_matrix: "版本支持",
+        hero_meta: "跨平台 • Node 零依赖 • MIT 开源",
+        hero_title: "全 AI 助手通用的达芬奇 Draft-First 剪辑工作流",
+        hero_desc: "一条命令初始化工作区、安装 Claude Code / Antigravity / Cursor / Codex 通用技能、检测 DaVinci Resolve MCP 与 Scripting API 状态，完成只读 10-bit Log 扫描、可选纯 2D 防抖与自动 QA 验收的 4K 母带输出。",
+        hero_direct_scan: "// 直接扫描素材：",
+        btn_copy: "复制",
+        btn_copy_lower: "复制",
+        btn_copy_cmd: "复制命令",
+        btn_copied: "已复制",
+        toast_copied: "已复制命令到剪贴板",
+        cta_github: "查看 GitHub",
+        cta_npm: "npm 包页面",
+        cta_output: "查看终端输出",
+        stat_pipeline_label: "色彩管线",
+        stat_control_label: "控制架构",
+        stat_qa_label: "音画同步",
+        sec1_title: "专为画质与素材安全打造",
+        sec1_sub: "源自真实 4K60 多机位拍摄的防呆机制，确保 AI 助手绝不损坏原始素材，也不浪费显卡算力。",
+        card1_title: "零参数初始化与 MCP 体检",
+        card1_desc: "一键检测 Python 3.10+、FFmpeg/FFprobe、1 帧实测验证可用硬件编码器、DaVinci Resolve API 路径与运行中的 MCP 服务。",
+        card2_title: "原始素材严格只读",
+        card2_desc: "绝不修改、移动或删除相机原始素材目录；粗剪与中间文件未经明确确认绝不自动清理。",
+        card3_title: "10-bit Log 与 HLG 安全管线",
+        card3_desc: "自动识别 Rec.709、Canon Log 3、Sony S-Log3、Apple Log 与 HLG，并检查旋转标签与 VFR 风险，采用两节点 CDL + CST/LUT 还原。",
+        sec2_title: "五阶段剪辑标准管线",
+        sec2_sub: "DaVinci Resolve MCP（或 Python Scripting API 降级方案）负责时间线与调色；跨平台 Python CLI 负责扫描、防抖、母带编码与验收。",
+        p0_title: "只读扫描与分类",
+        p0_desc: "通过 ffprobe 只读检测 Log、Rec.709、HLG、旋转标记与 VFR 风险，生成 JSON 与 Markdown 清单。",
+        p1_title: "初剪优先审片",
+        p1_desc: "先快速输出轻量 1080p 初剪到日期目录审片，内置 Resolve 21.2.1 Quick Export 防闪退保护。",
+        p2_title: "纯 2D 防抖（可选）",
+        p2_desc: "背景遮罩纯 2D EIS 防抖，默认输出 10-bit DNxHR HQX 或 ProRes 422 HQ 中间件并支持 --skip-existing 断点续传。",
+        p3_title: "调色与母带编码",
+        p3_desc: "Node 1 调曝光白平衡 + Node 2 套 CST/LUT，配合温和降噪与自动探测 NVENC / VideoToolbox / AMF / QSV 编码。",
+        p4_title: "自动化 QA 验收",
+        p4_desc: "批量校验分辨率、FPS、bt709 + tv 范围、AAC 48kHz 双声道、音画同步误差 (< 0.05s) 与残留临时文件。",
+        sec3_title: "交互式 CLI 输出预览",
+        sec3_sub: "切换不同子命令，直接预览环境诊断、素材扫描标记、母带编码与 QA 验收报告。",
+        sec4_title: "常用 CLI 命令",
+        sec4_sub: "Node 包装层零 npm 依赖；本地需安装 Python 3.10+ 与 FFmpeg / FFprobe（仅启用 2D 防抖时需安装 opencv-python-headless 与 numpy）。",
+        sec5_title: "AI 助手集成方式",
+        sec5_sub: "遵循标准 AGENTS.md 与 SKILL.md 规范，无 MCP 时自动降级至 Resolve Scripting API。",
+        sec6_title: "DaVinci Resolve 免费版 vs. Studio 支持对比",
+        sec6_sub: "清晰对比免费版直接支持的功能，以及 Studio 版解锁的硬件解码与 GPU 降噪能力。",
+        tbl_cap: "功能项",
+        tbl_free: "Resolve 免费版",
+        tbl_studio: "Resolve Studio 版",
+        foot_npm: "npm 包",
+        foot_github: "GitHub 仓库",
+        foot_releases: "发布记录",
+        foot_issues: "问题反馈",
+        cmd_comments: [
+          "# 1. 自动初始化工作区、安装 AI 技能并检查 Resolve MCP 状态",
+          "# 2. 运行环境体检（Python、FFmpeg、1 帧 GPU 探测、Resolve API）",
+          "# 3. 只读扫描素材目录（色彩分类、旋转标记、VFR 风险检测）",
+          "# 4. 可选纯 2D EIS 防抖（默认输出 10-bit DNxHR HQX 并支持续传）",
+          "# 5. 温和降噪、亮度通透增强与硬件加速 4K 母带编码",
+          "# 6. Phase 4 自动化 QA 验收（规格、色域范围、音画同步 < 0.05s）"
+        ],
+        agents: {
+          claude: { title: "Claude Code 配置", desc: "一条命令安装到全局或项目 skills 目录；提及 DaVinci Resolve 或素材目录时自动加载 SKILL.md。", note: "Skill 路径：~/.claude/skills/resolve-video-workflow（或项目 .claude/skills/）。" },
+          antigravity: { title: "Antigravity 配置", desc: "零配置同步跨平台 Skill，并运行 doctor 检查 DaVinci Resolve MCP 与实测可用硬件编码器。", note: "Skill 路径：~/.gemini/config/skills/resolve-video-workflow。" },
+          cursor: { title: "Cursor 配置", desc: "在剪辑工作区初始化或 clone 仓库，Cursor 自动读取根目录 AGENTS.md 并按五阶段流程执行。", note: "集成到现有项目时，可在 .cursor/rules 引用 skills/resolve-video-workflow/SKILL.md。" },
+          codex: { title: "Codex CLI 配置", desc: "Codex 自动发现根目录 AGENTS.md，并带 --dry-run 与 --skip-existing 保护调用本地 Python 脚本。", note: "即使未安装 DaVinci Resolve MCP，也会自动降级使用 Resolve Python Scripting API。" }
+        },
+        matrix: [
+          ["外部 Python Scripting API", "部分版本受限或禁用", "完整支持"],
+          ["10-bit 4:2:2 H.264 / HEVC 硬解", "需先转码为 DNxHR HQX / ProRes", "完整 GPU 加速支持"],
+          ["4K 60fps 时间线与导出", "最高 3840x2160 60fps", "无上限（4K / 8K / 120fps）"],
+          ["GPU 时域/空域降噪", "使用 master FFmpeg 滤镜", "原生 GPU 降噪 + FFmpeg 双选"],
+          ["Color Space Transform (CST) OFX", "可用", "可用"]
+        ]
+      },
+      "ja": {
+        page_title: "yuzon7-cut — DaVinci Resolve AI 動画編集ワークフロー",
+        nav_workflow: "ワークフロー",
+        nav_output: "出力プレビュー",
+        nav_commands: "コマンド",
+        nav_assistants: "AI アシスタント",
+        nav_matrix: "対応表",
+        hero_meta: "クロスプラットフォーム • npm 依存ゼロ • MIT",
+        hero_title: "あらゆる AI アシスタント対応の Draft-First 動画編集",
+        hero_desc: "1コマンドでワークスペース初期化、Claude Code / Antigravity / Cursor / Codex 向けスキル導入、DaVinci Resolve MCP 検出、10-bit Log 読み取り専用スキャン、2D手ブレ補正、自動 QA 検証済み 4K マスタリングを実現します。",
+        hero_direct_scan: "// 直接スキャン:",
+        btn_copy: "コピー",
+        btn_copy_lower: "コピー",
+        btn_copy_cmd: "コマンドをコピー",
+        btn_copied: "コピー完了",
+        toast_copied: "クリップボードにコピーしました",
+        cta_github: "GitHub を見る",
+        cta_npm: "npm パッケージ",
+        cta_output: "出力プレビューを見る",
+        stat_pipeline_label: "カラーパイプライン",
+        stat_control_label: "制御方式",
+        stat_qa_label: "音ズレ検証",
+        sec1_title: "品質と素材保護のための設計",
+        sec1_sub: "実戦の 4K60 マルチカメラ撮影から生まれた安全ガードレールで、原本破損や無駄な書き出しを防ぎます。",
+        card1_title: "ゼロ設定初期化 & MCP 診断",
+        card1_desc: "Python 3.10+、FFmpeg/FFprobe、1フレーム実測による GPU エンコーダ判定、Resolve API パスと MCP 設定を一括検出します。",
+        card2_title: "原本フォルダは厳格に読み取り専用",
+        card2_desc: "カメラ素材フォルダを変更・移動・削除しません。粗編集や中間ファイルも明示的な承認なしに削除しません。",
+        card3_title: "10-bit Log & HLG 対応カラー設計",
+        card3_desc: "Rec.709、Canon Log 3、Sony S-Log3、Apple Log、HLG を自動分類し、回転メタデータと VFR リスクを検証。2ノード CDL + CST/LUT を適用します。",
+        sec2_title: "5フェーズ編集パイプライン",
+        sec2_sub: "DaVinci Resolve MCP（または Scripting API）がタイムラインとグレーディングを、Python CLI がスキャン・補正・エンコード・QA を担当します。",
+        p0_title: "スキャン & 分類",
+        p0_desc: "読み取り専用 ffprobe で Log / Rec.709 / HLG、回転タグ、VFR を検出し JSON と Markdown リストを生成。",
+        p1_title: "Draft-First 確認",
+        p1_desc: "軽量 1080p 粗編集を日付別フォルダへ出力。Resolve 21.2.1 の Quick Export クラッシュ対策を内蔵。",
+        p2_title: "2D EIS 補正（任意）",
+        p2_desc: "背景マスク付き 2D 安定化で 10-bit DNxHR HQX / ProRes 422 HQ を出力。--skip-existing でレジューム対応。",
+        p3_title: "調色 & マスタリング",
+        p3_desc: "Node 1 露出/WB + Node 2 CST/LUT、自然なノイズ除去と自動検出 NVENC / VideoToolbox / AMF / QSV 書き出し。",
+        p4_title: "自動 QA 検証",
+        p4_desc: "解像度、FPS、bt709 + tv レンジ、AAC 48kHz、音ズレ (< 0.05s)、一時ファイル残存を自動チェック。",
+        sec3_title: "CLI 出力プレビュー",
+        sec3_sub: "各サブコマンドの診断・スキャン・エンコード・QA 検証ログを事前に確認できます。",
+        sec4_title: "CLI コマンド一覧",
+        sec4_sub: "Node ラッパーは npm 依存ゼロ。実行には Python 3.10+ と FFmpeg / FFprobe が必要です（2D補正利用時のみ OpenCV / NumPy が必要）。",
+        sec5_title: "AI アシスタント連携",
+        sec5_sub: "標準 AGENTS.md と SKILL.md に準拠し、MCP 未導入時は Resolve Scripting API へ自動フォールバックします。",
+        sec6_title: "DaVinci Resolve 無料版 vs. Studio",
+        sec6_sub: "無料版で動作する範囲と、Studio 版で解放されるハードウェアデコード・GPU ノイズ除去の違いです。",
+        tbl_cap: "機能",
+        tbl_free: "Resolve 無料版",
+        tbl_studio: "Resolve Studio",
+        foot_npm: "npm パッケージ",
+        foot_github: "GitHub リポジトリ",
+        foot_releases: "リリース",
+        foot_issues: "Issues",
+        cmd_comments: [
+          "# 1. ワークスペース初期化・スキル導入・Resolve MCP 確認",
+          "# 2. 環境診断（Python、FFmpeg、1フレーム GPU 実測、Resolve API）",
+          "# 3. 読み取り専用スキャン（カラー判定・回転・VFR チェック）",
+          "# 4. 任意 2D EIS 手ブレ補正（既定 10-bit DNxHR HQX）",
+          "# 5. 自然なノイズ除去・明瞭化 & ハードウェア 4K マスタリング",
+          "# 6. Phase 4 自動 QA 検証（仕様・カラーレンジ・音ズレ < 0.05s）"
+        ],
+        agents: {
+          claude: { title: "Claude Code セットアップ", desc: "グローバルまたはプロジェクトの skills フォルダへ自動導入。Resolve や素材フォルダを指示すると SKILL.md を読み込みます。", note: "パス: ~/.claude/skills/resolve-video-workflow" },
+          antigravity: { title: "Antigravity セットアップ", desc: "クロスプラットフォーム Skill を同期し、Resolve MCP と実測利用可能 GPU エンコーダを自動診断します。", note: "パス: ~/.gemini/config/skills/resolve-video-workflow" },
+          cursor: { title: "Cursor セットアップ", desc: "編集ワークスペースに導入すると、ルート直下の AGENTS.md を自動認識して 5 フェーズを実行します。", note: "既存リポジトリでは .cursor/rules から SKILL.md を参照してください。" },
+          codex: { title: "Codex CLI セットアップ", desc: "AGENTS.md を自動検出し、--dry-run と --skip-existing の安全フラグ付きで Python CLI を実行します。", note: "MCP がなくても Resolve Python Scripting API で動作します。" }
+        },
+        matrix: [
+          ["外部 Python Scripting API", "一部ビルドで制限・無効", "完全対応"],
+          ["10-bit 4:2:2 H.264 / HEVC デコード", "DNxHR HQX / ProRes へ事前変換", "GPU フル対応"],
+          ["4K 60fps タイムライン & 書き出し", "最大 3840x2160 60fps", "無制限 (4K / 8K / 120fps)"],
+          ["GPU ノイズリダクション", "master の FFmpeg フィルタを使用", "ネイティブ GPU NR + FFmpeg"],
+          ["Color Space Transform (CST) OFX", "利用可能", "利用可能"]
+        ]
+      },
+      "ko": {
+        page_title: "yuzon7-cut — DaVinci Resolve AI 영상 편집 워크플로우",
+        nav_workflow: "워크플로우",
+        nav_output: "출력 미리보기",
+        nav_commands: "명령어",
+        nav_assistants: "AI 어시스턴트",
+        nav_matrix: "호환성",
+        hero_meta: "크로스 플랫폼 • npm 의존성 없음 • MIT",
+        hero_title: "모든 AI 어시스턴트를 위한 Draft-First 영상 편집",
+        hero_desc: "단 한 줄의 명령어로 워크스페이스 초기화, Claude Code / Antigravity / Cursor / Codex 스킬 설치, DaVinci Resolve MCP 감지, 읽기 전용 10-bit Log 스캔, 2D 안정화 및 자동 QA 검증 4K 마스터링을 실행합니다.",
+        hero_direct_scan: "// 바로 스캔:",
+        btn_copy: "복사",
+        btn_copy_lower: "복사",
+        btn_copy_cmd: "명령어 복사",
+        btn_copied: "복사됨",
+        toast_copied: "클립보드에 복사되었습니다",
+        cta_github: "GitHub 보기",
+        cta_npm: "npm 패키지",
+        cta_output: "실행 출력 보기",
+        stat_pipeline_label: "컬러 파이프라인",
+        stat_control_label: "제어 방식",
+        stat_qa_label: "A/V 싱크",
+        sec1_title: "화질과 원본 보호를 위한 설계",
+        sec1_sub: "실제 4K60 멀티캠 촬영 경험으로 만든 안전장치로 원본 손상과 불필요한 GPU 작업을 방지합니다.",
+        card1_title: "무설정 초기화 및 MCP 진단",
+        card1_desc: "Python 3.10+, FFmpeg/FFprobe, 1프레임 실측 GPU 인코더 검증, DaVinci Resolve API 경로 및 MCP 상태를 한 번에 점검합니다.",
+        card2_title: "원본 폴더 엄격한 읽기 전용",
+        card2_desc: "카메라 원본 폴더를 절대 수정, 이동, 삭제하지 않으며 초안 및 중간 파일도 명시적 승인 없이 삭제하지 않습니다.",
+        card3_title: "10-bit Log 및 HLG 안전 파이프라인",
+        card3_desc: "Rec.709, Canon Log 3, Sony S-Log3, Apple Log, HLG를 자동 분류하고 회전 태그와 VFR 위험을 확인합니다. 2노드 CDL + CST/LUT를 적용합니다.",
+        sec2_title: "5단계 편집 파이프라인",
+        sec2_sub: "DaVinci Resolve MCP(또는 Scripting API)가 타임라인과 색보정을, 크로스 플랫폼 Python CLI가 스캔·안정화·마스터링·QA를 담당합니다.",
+        p0_title: "스캔 및 분류",
+        p0_desc: "읽기 전용 ffprobe로 Log, Rec.709, HLG, 회전 메타데이터, VFR 위험을 분석해 JSON + Markdown 체크리스트를 생성합니다.",
+        p1_title: "초안 우선 검토",
+        p1_desc: "가벼운 1080p 초안을 날짜별 폴더로 출력하며 Resolve 21.2.1 Quick Export 충돌 보호를 내장했습니다.",
+        p2_title: "2D EIS 안정화 (선택)",
+        p2_desc: "배경 마스크 기반 2D 안정화로 10-bit DNxHR HQX / ProRes 422 HQ 중간 파일을 생성하며 이어하기를 지원합니다.",
+        p3_title: "색보정 및 마스터링",
+        p3_desc: "Node 1 노출/WB + Node 2 CST/LUT, 자연스러운 노이즈 제거 및 자동 감지 NVENC / VideoToolbox / AMF / QSV 인코딩.",
+        p4_title: "자동 QA 검증",
+        p4_desc: "해상도, FPS, bt709 + tv 범위, AAC 48kHz 스테레오, A/V 싱크 오차(< 0.05s), 임시 파일 잔여 여부를 검증합니다.",
+        sec3_title: "대화형 CLI 출력 미리보기",
+        sec3_sub: "서브커맨드를 전환해 환경 진단, 스캔 플래그, 인코딩 로그, QA 리포트를 미리 확인하세요.",
+        sec4_title: "CLI 명령어",
+        sec4_sub: "Node 래퍼는 npm 의존성이 없습니다. 시스템에 Python 3.10+와 FFmpeg / FFprobe가 필요합니다(2D 안정화 사용 시 OpenCV/NumPy 추가 필요).",
+        sec5_title: "AI 어시스턴트 연동",
+        sec5_sub: "표준 AGENTS.md 및 SKILL.md 구조를 따르며 MCP가 없으면 Resolve Scripting API로 자동 전환됩니다.",
+        sec6_title: "DaVinci Resolve 무료 vs. Studio 비교",
+        sec6_sub: "무료 버전 지원 범위와 Studio 버전에서 해제되는 하드웨어 디코딩 및 GPU 노이즈 제거 기능을 확인하세요.",
+        tbl_cap: "기능",
+        tbl_free: "Resolve 무료",
+        tbl_studio: "Resolve Studio",
+        foot_npm: "npm 패키지",
+        foot_github: "GitHub 저장소",
+        foot_releases: "릴리스",
+        foot_issues: "이슈",
+        cmd_comments: [
+          "# 1. 워크스페이스 초기화, 스킬 설치 및 Resolve MCP 상태 확인",
+          "# 2. 환경 진단 (Python, FFmpeg, 1프레임 GPU 실측, Resolve API)",
+          "# 3. 읽기 전용 미디어 스캔 (색상 프로필, 회전, VFR 감지)",
+          "# 4. 선택형 순수 2D EIS 안정화 (기본 10-bit DNxHR HQX)",
+          "# 5. 노이즈 제거, 선명도 보정 및 하드웨어 4K 마스터 인코딩",
+          "# 6. Phase 4 자동 QA 검증 (사양, 컬러 레인지, A/V 싱크 < 0.05s)"
+        ],
+        agents: {
+          claude: { title: "Claude Code 설정", desc: "전역 또는 프로젝트 skills 폴더에 설치되며 Resolve나 영상 폴더를 언급하면 SKILL.md를 자동 로드합니다.", note: "경로: ~/.claude/skills/resolve-video-workflow" },
+          antigravity: { title: "Antigravity 설정", desc: "크로스 플랫폼 스킬을 동기화하고 DaVinci Resolve MCP 및 사용 가능한 GPU 인코더를 진단합니다.", note: "경로: ~/.gemini/config/skills/resolve-video-workflow" },
+          cursor: { title: "Cursor 설정", desc: "작업 공간에 클론하거나 초기화하면 루트 AGENTS.md를 자동으로 읽어 5단계 파이프라인을 수행합니다.", note: "기존 저장소에서는 .cursor/rules에서 SKILL.md를 참조하세요." },
+          codex: { title: "Codex CLI 설정", desc: "루트 AGENTS.md를 자동 인식하고 --dry-run, --skip-existing 안전 옵션으로 Python CLI를 실행합니다.", note: "Resolve MCP가 없어도 Resolve Python Scripting API로 단독 동작합니다." }
+        },
+        matrix: [
+          ["외부 Python Scripting API", "일부 빌드에서 제한/비활성", "전체 지원"],
+          ["10-bit 4:2:2 H.264 / HEVC 디코드", "DNxHR HQX / ProRes 사전 변환 필요", "전체 GPU 지원"],
+          ["4K 60fps 타임라인 및 내보내기", "최대 3840x2160 60fps", "무제한 (4K / 8K / 120fps)"],
+          ["GPU 노이즈 제거", "master FFmpeg 필터 사용", "네이티브 GPU NR + FFmpeg"],
+          ["Color Space Transform (CST) OFX", "사용 가능", "사용 가능"]
+        ]
+      },
+      "es": {
+        page_title: "yuzon7-cut — Flujo de Edición IA para DaVinci Resolve",
+        nav_workflow: "flujo",
+        nav_output: "salida",
+        nav_commands: "comandos",
+        nav_assistants: "asistentes",
+        nav_matrix: "matriz",
+        hero_meta: "Multiplataforma • Cero dependencias npm • MIT",
+        hero_title: "Edición de Video Draft-First para Cualquier Asistente IA",
+        hero_desc: "Un solo comando prepara tu espacio de trabajo, instala habilidades para Claude Code, Antigravity, Cursor y Codex, detecta DaVinci Resolve MCP, escanea material Log de 10 bits en solo lectura y exporta masters 4K verificados.",
+        hero_direct_scan: "// escaneo directo:",
+        btn_copy: "Copiar",
+        btn_copy_lower: "copiar",
+        btn_copy_cmd: "Copiar comando",
+        btn_copied: "Copiado",
+        toast_copied: "Comando copiado al portapapeles",
+        cta_github: "Ver en GitHub",
+        cta_npm: "Paquete npm",
+        cta_output: "Ver salida en vivo",
+        stat_pipeline_label: "PIPELINE",
+        stat_control_label: "CONTROL",
+        stat_qa_label: "SINCRONÍA A/V",
+        sec1_title: "Diseñado para Calidad y Seguridad",
+        sec1_sub: "Protecciones creadas en grabaciones reales 4K60 para que ningún asistente modifique tus originales ni desperdicie GPU.",
+        card1_title: "Inicio Sin Parámetros y Chequeo MCP",
+        card1_desc: "Detecta Python 3.10+, FFmpeg/FFprobe, codificadores GPU verificados con prueba de 1 fotograma, rutas de Resolve API y servidores MCP activos.",
+        card2_title: "Fuentes Estrictamente de Solo Lectura",
+        card2_desc: "Las carpetas de cámara nunca se modifican ni borran. Los borradores e intermedios jamás se eliminan sin confirmación explícita.",
+        card3_title: "Pipeline Seguro para Log 10-bit y HLG",
+        card3_desc: "Clasifica Rec.709, Canon Log 3, Sony S-Log3, Apple Log y HLG, detecta rotación y VFR, y aplica restauración de dos nodos CDL + CST/LUT.",
+        sec2_title: "Pipeline de Edición en 5 Fases",
+        sec2_sub: "DaVinci Resolve MCP (o Scripting API) gestiona línea de tiempo y color; la CLI Python multiplataforma maneja escaneo, estabilización, masterizado y QA.",
+        p0_title: "Escaneo y Clasificación",
+        p0_desc: "Escaneo ffprobe en solo lectura que detecta Log, Rec.709, HLG, rotación y VFR generando listas JSON + Markdown.",
+        p1_title: "Revisión Draft-First",
+        p1_desc: "Monta borradores ligeros 1080p por fecha con protección Quick Export para evitar cierres en Resolve 21.2.1.",
+        p2_title: "EIS 2D (Opcional)",
+        p2_desc: "Estabilización 2D con máscara de fondo generando intermedios DNxHR HQX o ProRes 422 HQ de 10 bits con --skip-existing.",
+        p3_title: "Color y Masterizado",
+        p3_desc: "Nodo 1 exposición/WB + Nodo 2 CST/LUT, reducción de ruido suave y codificación NVENC / VideoToolbox / AMF / QSV.",
+        p4_title: "QA Automatizado",
+        p4_desc: "Verifica resolución, FPS, bt709 + rango tv, audio AAC 48kHz, sincronía A/V (< 0.05s) y archivos temporales.",
+        sec3_title: "Vista Previa Interactiva de CLI",
+        sec3_sub: "Cambia de subcomando para inspeccionar diagnósticos, etiquetas de escaneo, logs de codificación y reportes de QA.",
+        sec4_title: "Comandos CLI",
+        sec4_sub: "Cero dependencias npm en el wrapper de Node. Requiere Python 3.10+ y FFmpeg / FFprobe (más OpenCV y NumPy solo para estabilización 2D opcional).",
+        sec5_title: "Integración con Asistentes IA",
+        sec5_sub: "Estructura estándar AGENTS.md y SKILL.md con respaldo automático a Resolve Scripting API si no hay MCP.",
+        sec6_title: "DaVinci Resolve Free vs. Studio",
+        sec6_sub: "Comparativa clara de lo que funciona en Free y qué desbloquea Studio en decodificación y reducción de ruido GPU.",
+        tbl_cap: "Capacidad",
+        tbl_free: "Resolve Free",
+        tbl_studio: "Resolve Studio",
+        foot_npm: "Paquete npm",
+        foot_github: "Repo GitHub",
+        foot_releases: "Versiones",
+        foot_issues: "Issues",
+        cmd_comments: [
+          "# 1. Inicializar espacio, instalar skills y verificar DaVinci Resolve MCP",
+          "# 2. Ejecutar diagnóstico (Python, FFmpeg, prueba GPU de 1 fotograma, Resolve API)",
+          "# 3. Escaneo en solo lectura (perfil de color, rotación y detección VFR)",
+          "# 4. Estabilización 2D EIS opcional (DNxHR HQX 10-bit por defecto)",
+          "# 5. Reducción de ruido suave y masterización 4K acelerada por hardware",
+          "# 6. Verificación QA fase 4 (especificaciones, rango de color, A/V < 0.05s)"
+        ],
+        agents: {
+          claude: { title: "Configuración para Claude Code", desc: "Se instala en tu carpeta global o de proyecto. Claude Code carga SKILL.md automáticamente al mencionar DaVinci Resolve.", note: "Ruta: ~/.claude/skills/resolve-video-workflow" },
+          antigravity: { title: "Configuración para Antigravity", desc: "Sincroniza el skill multiplataforma y ejecuta doctor para validar DaVinci Resolve MCP y los codificadores GPU.", note: "Ruta: ~/.gemini/config/skills/resolve-video-workflow" },
+          cursor: { title: "Configuración para Cursor", desc: "Clona o inicializa en tu carpeta de edición. Cursor lee AGENTS.md automáticamente y sigue las 5 fases.", note: "Referencia skills/resolve-video-workflow/SKILL.md en .cursor/rules." },
+          codex: { title: "Configuración para Codex CLI", desc: "Codex detecta AGENTS.md en la raíz y ejecuta los scripts Python con --dry-run y --skip-existing.", note: "Funciona incluso sin MCP mediante Resolve Python Scripting API." }
+        },
+        matrix: [
+          ["API externa Python Scripting", "Limitada / desactivada en algunas builds", "Soporte completo"],
+          ["Decodificación 10-bit 4:2:2 H.264/HEVC", "Transcodificar antes a DNxHR HQX / ProRes", "Soporte GPU completo"],
+          ["Línea de tiempo y exportación 4K 60fps", "Hasta 3840x2160 60fps", "Ilimitado (4K / 8K / 120fps)"],
+          ["Reducción de ruido GPU", "Usar filtro FFmpeg en master", "GPU NR nativo + opción FFmpeg"],
+          ["Color Space Transform (CST) OFX", "Disponible", "Disponible"]
+        ]
+      },
+      "fr": {
+        page_title: "yuzon7-cut — Workflow de Montage Vidéo IA pour DaVinci Resolve",
+        nav_workflow: "workflow",
+        nav_output: "aperçu",
+        nav_commands: "commandes",
+        nav_assistants: "assistants",
+        nav_matrix: "matrice",
+        hero_meta: "Multiplateforme • Zéro dépendance npm • MIT",
+        hero_title: "Montage Vidéo Draft-First pour Chaque Assistant IA",
+        hero_desc: "Une commande initialise votre espace, installe les skills pour Claude Code, Antigravity, Cursor et Codex, détecte DaVinci Resolve MCP, analyse vos rushs Log 10-bit en lecture seule et produit des masters 4K vérifiés.",
+        hero_direct_scan: "// scan direct :",
+        btn_copy: "Copier",
+        btn_copy_lower: "copier",
+        btn_copy_cmd: "Copier la commande",
+        btn_copied: "Copié",
+        toast_copied: "Commande copiée dans le presse-papiers",
+        cta_github: "Voir sur GitHub",
+        cta_npm: "Paquet npm",
+        cta_output: "Voir la sortie CLI",
+        stat_pipeline_label: "PIPELINE",
+        stat_control_label: "CONTRÔLE",
+        stat_qa_label: "SYNC A/V",
+        sec1_title: "Conçu pour la Qualité et la Sécurité",
+        sec1_sub: "Des garde-fous issus de vrais tournages 4K60 pour protéger vos originaux et éviter tout calcul inutile.",
+        card1_title: "Bootstrap Sans Argument & Diagnostic MCP",
+        card1_desc: "Détecte Python 3.10+, FFmpeg/FFprobe, les encodeurs GPU vérifiés par test sur 1 image, l'API Resolve et les serveurs MCP actifs.",
+        card2_title: "Sources Strictement en Lecture Seule",
+        card2_desc: "Les dossiers caméra ne sont jamais modifiés ni supprimés. Aucun brouillon n'est effacé sans confirmation explicite.",
+        card3_title: "Pipeline Sûr Log 10-bit & HLG",
+        card3_desc: "Classe Rec.709, Canon Log 3, Sony S-Log3, Apple Log et HLG, vérifie la rotation et le VFR, et applique une restauration en deux nœuds CDL + CST/LUT.",
+        sec2_title: "Pipeline de Montage en 5 Phases",
+        sec2_sub: "DaVinci Resolve MCP (ou l'API Scripting) gère timeline et étalonnage ; la CLI Python gère scan, stabilisation, mastering et QA.",
+        p0_title: "Scan & Classification",
+        p0_desc: "Analyse ffprobe en lecture seule des profils Log, Rec.709, HLG, rotation et VFR vers JSON + Markdown.",
+        p1_title: "Revue Draft-First",
+        p1_desc: "Exporte des montages 1080p légers par date avec protection Quick Export pour Resolve 21.2.1.",
+        p2_title: "EIS 2D (Optionnel)",
+        p2_desc: "Stabilisation 2D pure exportant en DNxHR HQX ou ProRes 422 HQ 10-bit avec reprise --skip-existing.",
+        p3_title: "Étalonnage & Master",
+        p3_desc: "Nœud 1 exposition/WB + Nœud 2 CST/LUT, débruitage doux et encodage NVENC / VideoToolbox / AMF / QSV.",
+        p4_title: "QA Automatisé",
+        p4_desc: "Contrôle résolution, FPS, bt709 + plage tv, audio AAC 48kHz, sync A/V (< 0.05s) et fichiers résiduels.",
+        sec3_title: "Aperçu Interactif de la CLI",
+        sec3_sub: "Parcourez les sous-commandes pour inspecter les diagnostics, drapeaux de scan, logs d'encodage et rapports QA.",
+        sec4_title: "Commandes CLI",
+        sec4_sub: "Zéro dépendance npm côté Node. Nécessite Python 3.10+ et FFmpeg / FFprobe (plus OpenCV et NumPy uniquement pour l'EIS 2D optionnel).",
+        sec5_title: "Intégration Assistants IA",
+        sec5_sub: "Structure standard AGENTS.md et SKILL.md avec bascule automatique vers l'API Scripting si MCP est absent.",
+        sec6_title: "DaVinci Resolve Gratuit vs. Studio",
+        sec6_sub: "Vue claire des fonctions disponibles en version gratuite et des apports de Studio pour le décodage matériel et le débruitage GPU.",
+        tbl_cap: "Fonctionnalité",
+        tbl_free: "Resolve Gratuit",
+        tbl_studio: "Resolve Studio",
+        foot_npm: "Paquet npm",
+        foot_github: "Dépôt GitHub",
+        foot_releases: "Versions",
+        foot_issues: "Issues",
+        cmd_comments: [
+          "# 1. Initialiser l'espace, installer les skills et vérifier Resolve MCP",
+          "# 2. Diagnostic complet (Python, FFmpeg, test GPU 1 image, API Resolve)",
+          "# 3. Scan en lecture seule (profil couleur, rotation et VFR)",
+          "# 4. Stabilisation 2D EIS optionnelle (DNxHR HQX 10-bit par défaut)",
+          "# 5. Débruitage doux, clarté et encodage master 4K matériel",
+          "# 6. Vérification QA phase 4 (specs, plage couleur, sync A/V < 0.05s)"
+        ],
+        agents: {
+          claude: { title: "Configuration Claude Code", desc: "S'installe dans votre dossier skills global ou projet. Claude Code charge SKILL.md automatiquement.", note: "Chemin : ~/.claude/skills/resolve-video-workflow" },
+          antigravity: { title: "Configuration Antigravity", desc: "Synchronise le skill multiplateforme et vérifie DaVinci Resolve MCP ainsi que les encodeurs GPU.", note: "Chemin : ~/.gemini/config/skills/resolve-video-workflow" },
+          cursor: { title: "Configuration Cursor", desc: "Clonez ou initialisez dans votre dossier de montage. Cursor lit AGENTS.md automatiquement.", note: "Référencez skills/resolve-video-workflow/SKILL.md dans .cursor/rules." },
+          codex: { title: "Configuration Codex CLI", desc: "Codex détecte AGENTS.md à la racine et lance les scripts Python avec --dry-run et --skip-existing.", note: "Fonctionne sans MCP grâce à l'API Scripting Python de Resolve." }
+        },
+        matrix: [
+          ["API Python Scripting externe", "Limitée / désactivée selon la build", "Support complet"],
+          ["Décodage 10-bit 4:2:2 H.264/HEVC", "Transcoder en DNxHR HQX / ProRes avant", "Accélération GPU complète"],
+          ["Timeline & export 4K 60fps", "Jusqu'à 3840x2160 60fps", "Illimité (4K / 8K / 120fps)"],
+          ["Réduction de bruit GPU", "Utiliser le filtre FFmpeg de master", "GPU NR natif + option FFmpeg"],
+          ["Color Space Transform (CST) OFX", "Disponible", "Disponible"]
+        ]
+      },
+      "de": {
+        page_title: "yuzon7-cut — KI-Videoschnitt-Workflow für DaVinci Resolve",
+        nav_workflow: "workflow",
+        nav_output: "ausgabe",
+        nav_commands: "befehle",
+        nav_assistants: "assistenten",
+        nav_matrix: "matrix",
+        hero_meta: "Plattformübergreifend • Keine npm-Abhängigkeiten • MIT",
+        hero_title: "Draft-First-Videoschnitt für jeden KI-Assistenten",
+        hero_desc: "Ein Befehl richtet deinen Workspace ein, installiert Skills für Claude Code, Antigravity, Cursor und Codex, prüft DaVinci Resolve MCP, scannt 10-Bit-Log-Material schreibgeschützt und liefert QA-geprüfte 4K-Master.",
+        hero_direct_scan: "// direkt scannen:",
+        btn_copy: "Kopieren",
+        btn_copy_lower: "kopieren",
+        btn_copy_cmd: "Befehl kopieren",
+        btn_copied: "Kopiert",
+        toast_copied: "Befehl in die Zwischenablage kopiert",
+        cta_github: "Auf GitHub ansehen",
+        cta_npm: "npm-Paket",
+        cta_output: "Live-Ausgabe prüfen",
+        stat_pipeline_label: "PIPELINE",
+        stat_control_label: "STEUERUNG",
+        stat_qa_label: "A/V-SYNC",
+        sec1_title: "Gebaut für Qualität & Sicherheit",
+        sec1_sub: "Schutzmechanismen aus echten 4K60-Multikamera-Drehs, damit Originale niemals beschädigt werden.",
+        card1_title: "Zero-Arg Bootstrap & MCP-Check",
+        card1_desc: "Erkennt Python 3.10+, FFmpeg/FFprobe, per 1-Frame-Test verifizierte GPU-Encoder, Resolve-API-Pfade und aktive MCP-Server.",
+        card2_title: "Strikt schreibgeschützte Quellen",
+        card2_desc: "Kamera-Quellordner werden nie verändert, verschoben oder gelöscht. Rohschnitte werden nur nach Bestätigung entfernt.",
+        card3_title: "10-Bit-Log & HLG sichere Pipeline",
+        card3_desc: "Klassifiziert Rec.709, Canon Log 3, Sony S-Log3, Apple Log und HLG, prüft Rotation und VFR und nutzt 2-Node CDL + CST/LUT.",
+        sec2_title: "5-Phasen-Schnittpipeline",
+        sec2_sub: "DaVinci Resolve MCP (oder Scripting API) steuert Timeline & Grading; die Python-CLI übernimmt Scan, Stabilisierung, Mastering und QA.",
+        p0_title: "Scan & Klassifizierung",
+        p0_desc: "Schreibgeschützter ffprobe-Scan erkennt Log, Rec.709, HLG, Rotation und VFR für JSON- & Markdown-Checklisten.",
+        p1_title: "Draft-First-Prüfung",
+        p1_desc: "Exportiert schlanke 1080p-Rohschnitte mit Quick-Export-Absturzschutz für Resolve 21.2.1.",
+        p2_title: "2D-EIS (Optional)",
+        p2_desc: "Hintergrundmaskierte 2D-Stabilisierung mit 10-Bit DNxHR HQX / ProRes 422 HQ und --skip-existing.",
+        p3_title: "Grading & Master",
+        p3_desc: "Node 1 Belichtung/WB + Node 2 CST/LUT, sanftes Denoise und NVENC / VideoToolbox / AMF / QSV Mastering.",
+        p4_title: "Automatisiertes QA",
+        p4_desc: "Prüft Auflösung, FPS, bt709 + tv-Bereich, AAC 48kHz Stereo, A/V-Sync (< 0.05s) und temporäre Restdateien.",
+        sec3_title: "Interaktive CLI-Ausgabevorschau",
+        sec3_sub: "Wechsle zwischen Unterbefehlen, um Diagnosen, Scan-Flags, Encoding-Logs und QA-Berichte zu prüfen.",
+        sec4_title: "CLI-Befehle",
+        sec4_sub: "Keine npm-Abhängigkeiten im Node-Wrapper. Benötigt Python 3.10+ und FFmpeg / FFprobe (plus OpenCV & NumPy nur für optionale 2D-Stabilisierung).",
+        sec5_title: "KI-Assistenten-Integration",
+        sec5_sub: "Standardisierte AGENTS.md- und SKILL.md-Struktur mit automatischem Fallback auf die Resolve Scripting API.",
+        sec6_title: "DaVinci Resolve Free vs. Studio",
+        sec6_sub: "Klare Übersicht, was in Free läuft und wo Studio Hardware-Decoding sowie GPU-Rauschreduzierung freischaltet.",
+        tbl_cap: "Funktion",
+        tbl_free: "Resolve Free",
+        tbl_studio: "Resolve Studio",
+        foot_npm: "npm-Paket",
+        foot_github: "GitHub-Repo",
+        foot_releases: "Releases",
+        foot_issues: "Issues",
+        cmd_comments: [
+          "# 1. Workspace initialisieren, Skills installieren & Resolve MCP prüfen",
+          "# 2. Umgebungsdiagnose (Python, FFmpeg, 1-Frame GPU-Test, Resolve API)",
+          "# 3. Schreibgeschützter Medienscan (Farbprofil, Rotation & VFR)",
+          "# 4. Optionale reine 2D-EIS-Stabilisierung (Standard: 10-Bit DNxHR HQX)",
+          "# 5. Sanftes Denoise, Schärfe & Hardware-4K-Master-Encoding",
+          "# 6. Phase-4 QA-Prüfung (Specs, Farbbereich, A/V-Sync < 0.05s)"
+        ],
+        agents: {
+          claude: { title: "Claude Code Einrichtung", desc: "Installiert den Skill global oder im Projekt. Claude Code lädt SKILL.md automatisch bei Resolve-Aufgaben.", note: "Pfad: ~/.claude/skills/resolve-video-workflow" },
+          antigravity: { title: "Antigravity Einrichtung", desc: "Synchronisiert den Skill und prüft DaVinci Resolve MCP sowie verifizierte GPU-Encoder.", note: "Pfad: ~/.gemini/config/skills/resolve-video-workflow" },
+          cursor: { title: "Cursor Einrichtung", desc: "Im Schnittordner klonen oder initialisieren. Cursor liest AGENTS.md im Stammverzeichnis automatisch.", note: "In bestehenden Repos skills/resolve-video-workflow/SKILL.md in .cursor/rules referenzieren." },
+          codex: { title: "Codex CLI Einrichtung", desc: "Codex erkennt AGENTS.md automatisch und startet Python-Skripte mit --dry-run und --skip-existing.", note: "Funktioniert auch ohne MCP über die Resolve Python Scripting API." }
+        },
+        matrix: [
+          ["Externe Python Scripting API", "In einigen Builds eingeschränkt", "Volle Unterstützung"],
+          ["10-Bit 4:2:2 H.264 / HEVC Decode", "Vorab in DNxHR HQX / ProRes wandeln", "Volle GPU-Unterstützung"],
+          ["4K 60fps Timeline & Export", "Bis 3840x2160 60fps", "Unbegrenzt (4K / 8K / 120fps)"],
+          ["GPU-Rauschreduzierung", "FFmpeg-Filter in master nutzen", "Natives GPU NR + FFmpeg"],
+          ["Color Space Transform (CST) OFX", "Verfügbar", "Verfügbar"]
+        ]
+      }
+    };
+
+    const CLI_CMDS = [
+      "npx yuzon7-cut",
+      "npx yuzon7-cut doctor",
+      "npx yuzon7-cut scan --source ./footage --markdown ./checklist.md",
+      "npx yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing",
+      "npx yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing",
+      "npx yuzon7-cut verify --target ./Exports/Masters --report verify.md"
+    ];
+
+    const AGENT_CMDS = {
+      claude: "npx yuzon7-cut",
+      antigravity: "npx yuzon7-cut",
+      cursor: "git clone https://github.com/yuzon7/yuzon7-cut.git && cd yuzon7-cut",
+      codex: "npx yuzon7-cut doctor"
+    };
+
+    const TERMINAL_DEMOS = {
+      doctor: {
+        title: "npx yuzon7-cut doctor",
+        cmd: "npx yuzon7-cut doctor",
+        output: `=== Resolve AI Workflow Doctor ===
+OS / Python   : Windows 11 | Python 3.11.9
+FFmpeg        : /usr/local/bin/ffmpeg (7.1.1)
+FFprobe       : /usr/local/bin/ffprobe
+Encoders      : compiled=[h264_nvenc, h264_amf, h264_qsv, libx264]
+                verified=[h264_nvenc, libx264] (selected: h264_nvenc)
+Resolve API   : Found (Scripting Modules ready)
+Resolve Live  : CONNECTED (project: 1005_Showcase_4K)
+MCP Server    : DETECTED (davinci-resolve-mcp active)`
+      },
+      scan: {
+        title: "npx yuzon7-cut scan --source ./footage --markdown ./checklist.md",
+        cmd: "npx yuzon7-cut scan --source ./footage --markdown ./checklist.md",
+        output: `Scanning ./footage (strictly read-only)...
+  C0014.MP4 | vertical | 2160x3840 | 59.94/59.94 fps | Canon Log 3 (10-bit) | OK
+  C0015.MP4 | vertical | 2160x3840 | 59.94/59.94 fps | Rec.709 (8-bit)      | FULL_RANGE_YUVJ
+  C0016.MP4 | vertical | 2160x3840 | 60.00/58.71 fps | Apple Log (10-bit)   | VFR_RISK
+  C0017.MP4 | vertical | 2160x3840 | 59.94/59.94 fps | HLG (arib-std-b67)   | HDR_HLG
+
+MD:      ./checklist.md
+SUMMARY: total=4, log=2, standard=2, vfr_risk=1`
+      },
+      master: {
+        title: "npx yuzon7-cut master --input clip.mov --output final.mp4 --lighting night --skip-existing",
+        cmd: "npx yuzon7-cut master --input clip.mov --output final.mp4 --lighting night --skip-existing",
+        output: `Config loaded : config.json (cq=18, maxrate=120M, color_range=tv)
+Filter preset : night (hqdn3d luma_tmp=3.0, unsharp luma=0.30)
+Encoder       : h264_nvenc (p7, tune=hq, multipass=fullres, faststart)
+Encoding      : clip.mov -> Exports/Masters/final.tmp.mp4
+Validating    : ffprobe duration=62.40s, bt709/tv OK
+MASTERED      : final.mp4 (714.8 MB, encoder=h264_nvenc, 18.4s)`
+      },
+      verify: {
+        title: "npx yuzon7-cut verify --target ./Exports/Masters --report verify.md",
+        cmd: "npx yuzon7-cut verify --target ./Exports/Masters --report verify.md",
+        output: `Verifying ./Exports/Masters (preset: vertical-shorts, 2160x3840 @ 59.94fps)
+  [PASS] Final_Showcase_4K.mp4  | 714.8 MB | bt709/tv | 96.1 Mbps | AAC 48kHz | av_diff=0.004s
+  [PASS] Highlight_Cut_4K.mp4   | 312.4 MB | bt709/tv | 92.8 Mbps | AAC 48kHz | av_diff=0.002s
+
+REPORT:  verify.md
+SUMMARY: total=2, pass=2, fail=0, leftovers=0`
+      }
+    };
+
+    let currentLang = "en";
+    let currentAgent = "claude";
+    let toastTimer = null;
+
+    function normalizeLang(raw) {
+      if (!raw) return null;
+      const lower = String(raw).trim().toLowerCase();
+      if (lower.startsWith("zh")) {
+        if (lower.includes("tw") || lower.includes("hk") || lower.includes("mo") || lower.includes("hant")) {
+          return "zh-TW";
+        }
+        return "zh-CN";
+      }
+      if (lower.startsWith("ja")) return "ja";
+      if (lower.startsWith("ko")) return "ko";
+      if (lower.startsWith("es")) return "es";
+      if (lower.startsWith("fr")) return "fr";
+      if (lower.startsWith("de")) return "de";
+      if (lower.startsWith("en")) return "en";
+      return null;
+    }
+
+    function detectInitialLang() {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        const fromQuery = normalizeLang(q);
+        if (fromQuery) return fromQuery;
+      } catch (_) {}
+
+      try {
+        const saved = normalizeLang(localStorage.getItem("yuzon7_lang"));
+        if (saved) return saved;
+      } catch (_) {}
+
+      const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+      for (const l of langs) {
+        const matched = normalizeLang(l);
+        if (matched) return matched;
+      }
+      return "en";
+    }
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("copyToast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 1800);
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = t("btn_copied");
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        }
+        showToast(t("toast_copied"));
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function renderCommands() {
+      const list = document.getElementById("commandsList");
+      const comments = (I18N[currentLang] && I18N[currentLang].cmd_comments) || I18N.en.cmd_comments;
+      list.innerHTML = CLI_CMDS.map((cmd, idx) => `
+        <div class="code-shell rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="overflow-x-auto space-y-1">
+            <div class="font-mono-code text-xs" style="color: var(--code-comment);">${comments[idx]}</div>
+            <div class="font-mono-code text-xs sm:text-sm whitespace-nowrap" style="color: var(--code-cmd);">
+              <span style="color: var(--emerald);">$</span> ${cmd}
+            </div>
+          </div>
+          <button type="button" data-copy-idx="${idx}" class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg border text-xs font-mono-code font-semibold cursor-pointer hover:text-amber-400" style="border-color: var(--border-subtle); color: var(--code-cmd);">
+            ${t("btn_copy")}
+          </button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-copy-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.copyIdx);
+          copyText(CLI_CMDS[idx], btn);
+        });
+      });
+    }
+
+    function renderTerminalTab(key) {
+      const data = TERMINAL_DEMOS[key] || TERMINAL_DEMOS.doctor;
+      document.getElementById("termTitle").textContent = data.title;
+      document.getElementById("termOutput").textContent = data.output;
+      document.getElementById("copyTermCmdBtn").dataset.copy = data.cmd;
+      document.querySelectorAll("[data-term-tab]").forEach(btn => {
+        btn.setAttribute("aria-selected", btn.dataset.termTab === key ? "true" : "false");
+      });
+    }
+
+    function renderAgentTab(key) {
+      currentAgent = key;
+      const guides = (I18N[currentLang] && I18N[currentLang].agents) || I18N.en.agents;
+      const data = guides[key] || guides.claude;
+      const cmd = AGENT_CMDS[key] || AGENT_CMDS.claude;
+      const panel = document.getElementById("agentPanel");
+      panel.innerHTML = `
+        <h3 class="text-lg font-bold mb-2">${data.title}</h3>
+        <p class="text-sm mb-4" style="color: var(--text-secondary);">${data.desc}</p>
+        <div class="code-shell rounded-lg p-3 flex items-center justify-between gap-3 mb-3">
+          <code class="font-mono-code text-xs sm:text-sm overflow-x-auto whitespace-nowrap" style="color: var(--code-cmd);">${cmd}</code>
+          <button type="button" id="agentCopyBtn" class="shrink-0 px-3 py-1 rounded-md text-xs font-mono-code btn-primary cursor-pointer">${t("btn_copy")}</button>
+        </div>
+        <p class="text-xs font-mono-code" style="color: var(--text-muted);">${data.note}</p>
+      `;
+      document.getElementById("agentCopyBtn").addEventListener("click", (e) => {
+        copyText(cmd, e.currentTarget);
+      });
+      document.querySelectorAll("[data-agent-tab]").forEach(btn => {
+        btn.setAttribute("aria-selected", btn.dataset.agentTab === key ? "true" : "false");
+      });
+    }
+
+    function renderMatrix() {
+      const rows = (I18N[currentLang] && I18N[currentLang].matrix) || I18N.en.matrix;
+      document.getElementById("matrixBody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-3.5 px-5 font-medium">${r[0]}</td>
+          <td class="py-3.5 px-5" style="color: var(--text-secondary);">${r[1]}</td>
+          <td class="py-3.5 px-5 font-medium text-emerald-400">${r[2]}</td>
+        </tr>
+      `).join("");
+    }
+
+    function applyLanguage(lang, savePref) {
+      currentLang = I18N[lang] ? lang : "en";
+      document.documentElement.lang = currentLang;
+      document.title = t("page_title");
+      const sel = document.getElementById("langSelect");
+      if (sel) sel.value = currentLang;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+
+      renderCommands();
+      renderAgentTab(currentAgent);
+      renderMatrix();
+
+      if (savePref) {
+        try { localStorage.setItem("yuzon7_lang", currentLang); } catch (_) {}
+      }
+    }
+
+    async function syncLatestVersion() {
+      try {
+        const res = await fetch("https://registry.npmjs.org/yuzon7-cut/latest");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.version) {
+          document.getElementById("versionBadge").textContent = "v" + data.version;
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      applyLanguage(e.target.value, true);
+    });
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => copyText(btn.dataset.copy || "", btn));
+    });
+    document.querySelectorAll("[data-term-tab]").forEach(btn => {
+      btn.addEventListener("click", () => renderTerminalTab(btn.dataset.termTab));
+    });
+    document.querySelectorAll("[data-agent-tab]").forEach(btn => {
+      btn.addEventListener("click", () => renderAgentTab(btn.dataset.agentTab));
+    });
+
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileNav = document.getElementById("mobileNav");
+    mobileBtn.addEventListener("click", () => {
+      const hidden = mobileNav.classList.toggle("hidden");
+      mobileBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
+    });
+    mobileNav.querySelectorAll("a").forEach(a => {
+      a.addEventListener("click", () => {
+        mobileNav.classList.add("hidden");
+        mobileBtn.setAttribute("aria-expanded", "false");
       });
     });
+
+    renderTerminalTab("doctor");
+    applyLanguage(detectInitialLang(), false);
+    syncLatestVersion();
+
+    // Smooth fade when switching tabs
+    const origTerm = renderTerminalTab;
+    renderTerminalTab = function(key) {
+      origTerm(key);
+      const out = document.getElementById('termOutput');
+      if (out) { out.classList.remove('tab-fade'); void out.offsetWidth; out.classList.add('tab-fade'); }
+    };
+    const origAgent = renderAgentTab;
+    renderAgentTab = function(key) {
+      origAgent(key);
+      const pan = document.getElementById('agentPanel');
+      if (pan) { pan.classList.remove('tab-fade'); void pan.offsetWidth; pan.classList.add('tab-fade'); }
+    };
+
+    // Scroll progress bar
+    const progressBar = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0;
+      if (progressBar) progressBar.style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    // Cursor-follow spotlight glow on surface cards
+    document.querySelectorAll('.surface-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    // Scroll-triggered reveal animations
+    const revealEls = document.querySelectorAll('section .surface-card, section .surface-alt, #commandsList, #terminal-demo .code-shell');
+    revealEls.forEach((el) => el.classList.add('reveal'));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((ent) => {
+          if (ent.isIntersecting) {
+            ent.target.classList.add('is-visible');
+            io.unobserve(ent.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      revealEls.forEach((el) => io.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
   </script>
 </body>
 </html>

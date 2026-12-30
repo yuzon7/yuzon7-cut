@@ -53,23 +53,25 @@ resolve-ai-workflow-oss/
 
 ## Quick Start (`npx yuzon7-cut`)
 
-> Run directly with **`npx yuzon7-cut`** (once published to npm) or **`npx github:yuzon7/yuzon7-cut`** (for the private GitHub repo).
+Official Website: **https://yuzon7-cut-web.web.app**
+
+> Live on npm as **`yuzon7-cut`** — run directly with **`npx yuzon7-cut`** (no global install or pre-installed skills required).
 
 1. **Zero-arg bootstrap wizard** (auto-initializes workspace, installs skills for Claude Code & Antigravity, checks Python/FFmpeg/Resolve API/MCP status):
    ```bash
-   npx github:yuzon7/yuzon7-cut
+   npx yuzon7-cut
    ```
    Or bootstrap and immediately scan a read-only source folder:
    ```bash
-   npx github:yuzon7/yuzon7-cut --source /path/to/camera-footage
+   npx yuzon7-cut --source /path/to/camera-footage
    ```
 2. **Individual commands**:
    ```bash
-   npx github:yuzon7/yuzon7-cut doctor
-   npx github:yuzon7/yuzon7-cut scan --source /path/to/camera-footage --markdown project_checklist.md
-   npx github:yuzon7/yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing
-   npx github:yuzon7/yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing
-   npx github:yuzon7/yuzon7-cut verify --target ./Exports/Masters --report verify_report.md
+   npx yuzon7-cut doctor
+   npx yuzon7-cut scan --source /path/to/camera-footage --markdown project_checklist.md
+   npx yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing
+   npx yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing
+   npx yuzon7-cut verify --target ./Exports/Masters --report verify_report.md
    ```
 
 ---
