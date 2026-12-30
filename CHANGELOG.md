@@ -2,6 +2,11 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.6] — 2026-12-30
+
+### Improved
+- **DaVinci Resolve Proxy Media rules**: Added Phase 1 guidelines to store proxies under `Proxies/<label>/` (never OS temp dirs), preserve source timecode & exact frame count when using FFmpeg, and link proxies back to 4K originals in Resolve via `LinkProxyMedia`.
+
 ## [1.0.5] — 2026-12-30
 
 ### Fixed

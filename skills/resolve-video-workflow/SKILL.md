@@ -57,7 +57,11 @@ A modular, AI-assistant-agnostic 5-phase workflow. All tool paths use relative r
 ## Phase 1: Lightweight Rough Cuts (Draft-First)
 
 1. Load target dimensions and fps from `../../profiles/editing_presets.json` (e.g. `vertical-shorts` or `horizontal-vlog`).
-2. Create draft timelines in Resolve (`useCustomSettings: "1"` before appending clips).
+2. **Proxy Media Rules (when proxies are needed for smooth 4K editing)**:
+   - Store proxies inside the workspace under `Proxies/<label>/` — **never** in OS temp folders.
+   - Prefer DaVinci Resolve native Proxy Media; if generating 1080p proxies with FFmpeg, preserve source **timecode** (`-map_metadata 0` / `-timecode`) and exact frame count.
+   - Always link proxies back to the imported 4K originals inside Resolve (`LinkProxyMedia`) so rough cuts live on real Resolve timelines (preview via proxy, master from original 4K).
+3. Create draft timelines in Resolve (`useCustomSettings: "1"` before appending clips).
 3. Export lightweight review drafts to `Exports/Drafts/<date>/`.
    - **Conditional Compatibility Guard**: If `config.json` sets `resolve.use_quick_export_workaround: true` (recommended for Resolve 21.2.1 where scripting `AddRenderJob()` can crash), use `project.RenderWithQuickExport(...)` and poll `GetRenderWithQuickExportStatus()` until `JobStatus == "Render Complete"`. Otherwise, standard Deliver queue (`AddRenderJob` / `StartRendering`) may be used.
 4. Wait for user review and approval.
