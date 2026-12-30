@@ -2,6 +2,12 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.5] — 2026-12-30
+
+### Fixed
+- **Windows Node v26 `up` spawn failure**: Added `shell: process.platform === "win32"` when invoking `npx.cmd`, logged `res.error.message`, and changed fallback exit code from `res.status ?? 0` to `res.status ?? 1` so update failures are never silently masked as success.
+- **Unified month-day label format**: `scan_media.py` report title now uses `1126` (matching CLI `<label>_checklist.md` and `<label>_scan.json` filenames).
+
 ## [1.0.4] — 2026-12-30
 
 ### Improved

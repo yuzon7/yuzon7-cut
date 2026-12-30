@@ -192,8 +192,15 @@ async function handleUpdate() {
   if (latest !== current) {
     console.log(`Updating to yuzon7-cut@${latest} and refreshing AI skills...`);
     const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
-    const res = spawnSync(npxCmd, ["--yes", "yuzon7-cut@latest", "install-skill", "all"], { stdio: "inherit" });
-    process.exit(res.status ?? 0);
+    const res = spawnSync(npxCmd, ["--yes", "yuzon7-cut@latest", "install-skill", "all"], {
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    });
+    if (res.error) {
+      console.error(`Update failed: ${res.error.message}`);
+      process.exit(1);
+    }
+    process.exit(res.status ?? 1);
   }
   console.log("Already on the latest version. Refreshing installed AI skills...");
   handleInstallSkill("all");

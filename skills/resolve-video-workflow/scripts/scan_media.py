@@ -136,11 +136,11 @@ def probe_clip(ffprobe: str, path: Path, profiles: list[dict[str, Any]]) -> dict
 
 
 def derive_project_label(source: Path) -> str:
-    """Combines month + day folders (e.g. .../11/26 -> 11-26) instead of leaving just '26'."""
+    """Combines month + day folders (e.g. .../11/26 -> 1126) to match CLI filenames."""
     name = source.name
     parent = source.parent.name if source.parent else ""
     if name.isdigit() and len(name) <= 2 and parent.isdigit() and len(parent) <= 2:
-        return f"{parent.zfill(2)}-{name.zfill(2)}"
+        return f"{parent.zfill(2)}{name.zfill(2)}"
     return name
 
 
