@@ -1,0 +1,27 @@
+# Local user configuration & secrets
+config.json
+members.json
+
+# Media & video outputs
+*.mp4
+*.mov
+*.mxf
+*.mkv
+*.avi
+*.wav
+*.tmp.*
+*.enh_tmp.*
+*.trim_tmp.*
+
+# Generated manifests & workspace directories
+*_scan.json
+*_verify.md
+Exports/
+Processed_*/
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

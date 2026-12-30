@@ -1,0 +1,24 @@
+{
+  "ffmpeg_path": "",
+  "ffprobe_path": "",
+  "workspace_dir": ".",
+  "resolve": {
+    "script_api_override": "",
+    "script_lib_override": "",
+    "use_quick_export_workaround": true,
+    "workaround_note": "Set true on Resolve builds (e.g. 21.2.1) where scripting AddRenderJob() may crash."
+  },
+  "encoding": {
+    "preferred_encoder": "auto",
+    "maxrate": "120M",
+    "bufsize": "240M",
+    "cq": 18,
+    "gop": 120,
+    "bframes": 2,
+    "color_range": "tv"
+  },
+  "stabilization": {
+    "enabled": false,
+    "command_template": ""
+  }
+}

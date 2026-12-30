@@ -1,0 +1,18 @@
+{
+  "naming_rules": {
+    "strip_internal_prefixes": true,
+    "prefix_pattern": "^(C|P|S)\\d+_",
+    "single_performer_compilation_only": true,
+    "shorts_max_seconds": 180
+  },
+  "performers": {
+    "PerformerA": {
+      "canonical": "PerformerA",
+      "aliases": ["PerformerA_Stage", "StageA"]
+    },
+    "PerformerB": {
+      "canonical": "PerformerB",
+      "aliases": ["PerformerB_Alt"]
+    }
+  }
+}

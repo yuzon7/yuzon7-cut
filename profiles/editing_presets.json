@@ -1,0 +1,26 @@
+{
+  "presets": {
+    "vertical-shorts": {
+      "description": "Vertical 9:16 4K 60fps master for YouTube Shorts / Reels / TikTok",
+      "draft_resolution": [1080, 1920],
+      "master_resolution": [2160, 3840],
+      "fps": 59.94,
+      "max_short_seconds": 180,
+      "min_master_mbps": 80.0,
+      "max_av_sync_diff_s": 0.05,
+      "denoise_day": "hqdn3d=luma_spatial=1.6:chroma_spatial=2.2:luma_tmp=2.2:chroma_tmp=2.8,unsharp=5:5:0.30:5:5:0.0",
+      "denoise_night": "hqdn3d=luma_spatial=2.5:chroma_spatial=3.5:luma_tmp=3.0:chroma_tmp=4.0,unsharp=5:5:0.30:5:5:0.0"
+    },
+    "horizontal-vlog": {
+      "description": "Standard 16:9 4K 30fps master for YouTube / Documentary / Vlog",
+      "draft_resolution": [1920, 1080],
+      "master_resolution": [3840, 2160],
+      "fps": 29.97,
+      "max_short_seconds": null,
+      "min_master_mbps": 45.0,
+      "max_av_sync_diff_s": 0.05,
+      "denoise_day": "hqdn3d=luma_spatial=1.4:chroma_spatial=2.0:luma_tmp=2.0:chroma_tmp=2.5,unsharp=5:5:0.25:5:5:0.0",
+      "denoise_night": "hqdn3d=luma_spatial=2.2:chroma_spatial=3.2:luma_tmp=2.8:chroma_tmp=3.8,unsharp=5:5:0.25:5:5:0.0"
+    }
+  }
+}

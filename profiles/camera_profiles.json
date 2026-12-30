@@ -1,0 +1,51 @@
+{
+  "profiles": [
+    {
+      "id": "canon_log3",
+      "label": "Canon Log 3",
+      "is_log": true,
+      "match": {
+        "codecs": ["hevc"],
+        "min_bit_depth": 10,
+        "color_transfer_any": ["unknown", "", "bt709"]
+      },
+      "recommended_intermediate": "DNxHR HQX / ProRes 422 HQ / 10-bit HEVC",
+      "restore_pipeline": "Node 1: Exposure & WB CDL -> Node 2: CST (Canon Cinema Gamut / Canon Log 3 -> Rec.709) or Official Canon Log3 LUT"
+    },
+    {
+      "id": "sony_slog3",
+      "label": "Sony S-Log3",
+      "is_log": true,
+      "match": {
+        "codecs": ["h264", "hevc"],
+        "min_bit_depth": 10,
+        "color_transfer_any": ["unknown", "arib-std-b67", "slog3"]
+      },
+      "recommended_intermediate": "DNxHR HQX / ProRes 422 HQ",
+      "restore_pipeline": "Node 1: Exposure & WB CDL -> Node 2: CST (S-Gamut3.Cine / S-Log3 -> Rec.709)"
+    },
+    {
+      "id": "apple_log",
+      "label": "Apple Log",
+      "is_log": true,
+      "match": {
+        "codecs": ["prores", "hevc"],
+        "min_bit_depth": 10,
+        "color_primaries_any": ["bt2020"]
+      },
+      "recommended_intermediate": "ProRes 422 HQ",
+      "restore_pipeline": "Node 1: Exposure & WB CDL -> Node 2: CST (Apple Log / Rec.2020 -> Rec.709)"
+    },
+    {
+      "id": "rec709",
+      "label": "Rec.709 (Standard)",
+      "is_log": false,
+      "match": {
+        "codecs": ["h264", "hevc"],
+        "min_bit_depth": 8
+      },
+      "recommended_intermediate": "Native or ProRes 422",
+      "restore_pipeline": "Single-node gentle exposure/WB/contrast polish only. Watch for Full-Range yuvj420p -> TV-Range yuv420p conversion."
+    }
+  ]
+}
