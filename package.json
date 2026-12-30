@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "yuzon7-cut": "./bin/yuzon7-cut.js"
+    "yuzon7-cut": "bin/yuzon7-cut.js"
   },
   "files": [
     "bin/",

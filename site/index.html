@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yuzon7-cut — DaVinci Resolve AI Video Editing Workflow</title>
+  <meta name="description" content="Cross-platform, AI-assistant-agnostic DaVinci Resolve + FFmpeg Draft-First video editing workflow CLI & skill pack." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>yuzon7-cut</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#workflow">Workflow</a>
+        <a href="#commands">Commands</a>
+        <a href="#compatibility">Resolve Matrix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">
+        <strong>v1.0.0</strong>
+        <span>Cross-Platform • Zero-Dependency CLI • MIT</span>
+      </div>
+      <h1>
+        <span class="gradient-text">Draft-First Video Editing</span><br />
+        for Every AI Assistant
+      </h1>
+      <p class="subtitle">
+        One command initializes your workspace, installs skills for Claude Code &amp; Antigravity,
+        auto-detects DaVinci Resolve MCP status, scans camera color profiles, stabilizes with pure-2D EIS,
+        and masters high-bitrate 4K video with automated QA verification.
+      </p>
+
+      <div class="cli-box">
+        <code id="hero-cmd">npx github:yuzon7/yuzon7-cut</code>
+        <button class="copy-btn" data-copy="hero-cmd">Copy</button>
+      </div>
+      <p class="cli-note">
+        Or scan footage directly: <code>npx github:yuzon7/yuzon7-cut --source /path/to/footage</code>
+      </p>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Built for Quality &amp; Safety</h2>
+      <p class="section-desc">Standardized, commercial-grade defaults designed around real camera pipelines.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero-Arg Bootstrap &amp; MCP Check</h3>
+          <p>Detects Python, FFmpeg/FFprobe, GPU encoders, DaVinci Resolve API paths, and active MCP server configs in one shot.</p>
+        </div>
+        <div class="card">
+          <h3>Strictly Read-Only Sources</h3>
+          <p>Camera footage folders are never modified, moved, or deleted. No rough cuts are removed without explicit confirmation.</p>
+        </div>
+        <div class="card">
+          <h3>10-bit Log Safe Pipeline</h3>
+          <p>Classifies Rec.709, Canon Log 3, Sony S-Log3 &amp; Apple Log with rotation and VFR risk checks. Two-node CDL + CST/LUT restoration.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <h2 class="section-title">5-Phase Editing Pipeline</h2>
+      <p class="section-desc">Fast iteration first, heavy 4K processing only after your review.</p>
+      <div class="pipeline">
+        <div class="phase">
+          <span class="phase-num">PHASE 0</span>
+          <h4>Scan &amp; Classify</h4>
+          <p>Read-only ffprobe scan detecting Log vs Rec.709, rotation metadata, and VFR risks.</p>
+        </div>
+        <div class="phase">
+          <span class="phase-num">PHASE 1</span>
+          <h4>Draft-First Review</h4>
+          <p>Fast lightweight 1080p rough cuts exported to date-organized draft folders for approval.</p>
+        </div>
+        <div class="phase">
+          <span class="phase-num">PHASE 2</span>
+          <h4>2D EIS (Optional)</h4>
+          <p>Background-tracked pure-2D stabilization outputting 10-bit DNxHR HQX or ProRes 422 HQ.</p>
+        </div>
+        <div class="phase">
+          <span class="phase-num">PHASE 3</span>
+          <h4>Grade &amp; Master</h4>
+          <p>Node 1 exposure/WB + Node 2 CST/LUT, gentle denoise/clarity, and hardware-accelerated encoding.</p>
+        </div>
+        <div class="phase">
+          <span class="phase-num">PHASE 4</span>
+          <h4>Automated QA</h4>
+          <p>Verifies resolution, FPS, color tags, AAC 48kHz audio, A/V sync (&lt; 0.05s), and leftover files.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands" class="section">
+      <h2 class="section-title">CLI Commands</h2>
+      <p class="section-desc">Works natively across Windows, macOS, and Linux with Python 3.10+ and FFmpeg.</p>
+      <pre class="code-panel"><code># 1. Auto-bootstrap workspace, install skills &amp; check Resolve MCP status
+npx github:yuzon7/yuzon7-cut
+
+# 2. Check environment, FFmpeg version, hardware encoders &amp; MCP
+npx github:yuzon7/yuzon7-cut doctor
+
+# 3. Read-only media scan with rotation, VFR &amp; color profile detection
+npx github:yuzon7/yuzon7-cut scan --source ./footage --markdown ./checklist.md
+
+# 4. Optional pure-2D EIS stabilizer (10-bit DNxHR HQX default)
+npx github:yuzon7/yuzon7-cut stabilize --input clip.mp4 --output clip_eis.mov --skip-existing
+
+# 5. Gentle denoise, subtle luma clarity &amp; hardware-accelerated master encode
+npx github:yuzon7/yuzon7-cut master --input clip.mov --output final.mp4 --lighting day --skip-existing
+
+# 6. Automated QA verification report
+npx github:yuzon7/yuzon7-cut verify --target ./Exports/Masters --report verify.md</code></pre>
+    </section>
+
+    <section id="compatibility" class="section">
+      <h2 class="section-title">DaVinci Resolve Free vs. Studio</h2>
+      <p class="section-desc">Clear expectations before running automated pipelines.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Resolve Free</th>
+              <th>Resolve Studio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>External Python Scripting API</td>
+              <td>Limited / Disabled in some builds</td>
+              <td>Full support</td>
+            </tr>
+            <tr>
+              <td>10-bit 4:2:2 H.264 / HEVC Decode</td>
+              <td>Transcode to DNxHR HQX / ProRes first</td>
+              <td>Full GPU support</td>
+            </tr>
+            <tr>
+              <td>4K 60fps Timeline &amp; Export</td>
+              <td>Up to 3840×2160 60fps</td>
+              <td>Unlimited (4K / 8K / 120fps)</td>
+            </tr>
+            <tr>
+              <td>GPU Noise Reduction</td>
+              <td>Use <code>master</code> FFmpeg filter</td>
+              <td>Native GPU NR + FFmpeg option</td>
+            </tr>
+            <tr>
+              <td>Color Space Transform (CST) OFX</td>
+              <td>Available</td>
+              <td>Available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>yuzon7-cut • MIT License</span>
+    <span>Compatible with Claude Code, Antigravity, Cursor &amp; Codex</span>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        await navigator.clipboard.writeText(target.textContent.trim());
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    });
+  </script>
+</body>
+</html>
