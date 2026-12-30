@@ -13,4 +13,5 @@ This repository provides a cross-platform, Draft-First video editing workflow fo
 - **Never delete existing user files automatically**: always ask for explicit confirmation before cleaning up rough cuts or intermediate files.
 - **Draft-First**: always produce lightweight rough cuts and wait for user review before running 4K stabilization or mastering.
 - **Keep project state separate**: store dynamic per-project checklists in dedicated `<project>_checklist.md` files rather than editing static rule documents.
+- **Mandatory MCP status report in Phase 0**: Always run `doctor.py` at the start of a project and explicitly report DaVinci Resolve MCP status (`DETECTED` / `NOT CONFIGURED`), live Resolve connection (with current project name), and verified encoders in your first Phase 0 summary—never skip silently.
 - **Two-node Log color restoration**: never hardcode single-node CDL values across different lighting conditions. Use Node 1 (exposure/white balance CDL) + Node 2 (CST or official camera LUT), visually verified for natural, consistent skin tones.

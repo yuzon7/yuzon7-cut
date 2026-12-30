@@ -2,6 +2,11 @@
 
 All notable changes to **yuzon7-cut** (`resolve-ai-workflow-oss`) are documented in this file.
 
+## [1.0.3] — 2026-12-30
+
+### Improved
+- **Mandatory MCP status report in Phase 0**: Updated `SKILL.md` and `AGENTS.md` to always run `doctor.py` and explicitly report **DaVinci Resolve MCP status**, **live Resolve connection / current project**, **verified GPU encoders**, and **thumbnail visual check** before asking the user to proceed to drafts.
+
 ## [1.0.2] — 2026-12-30
 
 ### Added & Fixed

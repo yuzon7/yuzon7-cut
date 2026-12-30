@@ -32,7 +32,7 @@ A modular, AI-assistant-agnostic 5-phase workflow. All tool paths use relative r
 
 ## Phase 0: Environment Check & Read-Only Media Scan
 
-1. Run diagnostics if on a new machine:
+1. **Always run diagnostics first** (even on an existing machine):
    ```bash
    python scripts/doctor.py
    ```
@@ -44,7 +44,12 @@ A modular, AI-assistant-agnostic 5-phase workflow. All tool paths use relative r
      --output project_scan.json \
      --markdown project_checklist.md
    ```
-3. Present the scan summary and wait for user confirmation before building drafts.
+3. **Mandatory Phase 0 Report (Always include before waiting for confirmation)**:
+   - **DaVinci Resolve MCP Status**: explicitly report `DETECTED` (with server name) or `NOT CONFIGURED`.
+   - **Resolve Live Connection**: explicitly report `CONNECTED` (plus current open project name) or `NOT CONNECTED`.
+   - **Verified Hardware Encoders**: list both compiled and live-verified encoders from `doctor.py`.
+   - **Scan & Visual Summary**: clip counts, color profiles, VFR/rotation flags, and thumbnail check for obstructions/back-views/orientation (if thumbnails can be generated).
+4. **Stop and wait for user confirmation** before creating timelines or rough cuts.
 
 ---
 
